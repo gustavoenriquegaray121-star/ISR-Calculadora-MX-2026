@@ -28,13 +28,6 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-data class TramoISR(
-    val limInf: Double,
-    val limSup: Double,
-    val cuota: Double,
-    val tasa: Double
-)
-
 data class ISRDetalle(
     val isr: Double,
     val limiteInf: Double,
@@ -53,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private var ultimoIMSS = 0.0
     private var ultimoNeto = 0.0
     private var ultimoSubsidioAplicado = false
+    private var ultimoSubsidioMonto = 0.0
     private var bruto = 0.0
     private var deduccionesManual = 0.0
 
@@ -64,8 +58,7 @@ class MainActivity : AppCompatActivity() {
         "Los gastos por lentes ópticos graduados (hasta $2,500 MXN) son deducibles para ti o tu familia.",
         "Las donaciones a instituciones donatarias autorizadas son deducibles — revisa los topes anuales.",
         "Si trabajas por honorarios, tus herramientas de trabajo (computadora, software) pueden ser deducciones autorizadas.",
-        "Estás en el tramo superior de ISR. Considera un PPR para deducir hasta el 10% anual legalmente.",
-        "Tus gastos de lentes graduados y transporte escolar son deducibles. ¡Pide factura XML!"
+        "Pide siempre tu factura (CFDI) en gastos médicos, colegiaturas y otros conceptos deducibles."
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,11 +76,15 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnCalcular.setOnClickListener { calcularISR() }
 
+        binding.btnAguinaldo.setOnClickListener {
+            startActivity(Intent(this, AguinaldoActivity::class.java))
+        }
+
         binding.btnExportarPDFPremium.setOnClickListener {
             if (ultimoNeto > 0) {
                 generarPDFGenerico(ultimoISR, ultimoIMSS, ultimoNeto)
             } else {
-                Toast.makeText(this, "😅 Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -95,7 +92,7 @@ class MainActivity : AppCompatActivity() {
             if (ultimoNeto > 0) {
                 mostrarDialogPDF()
             } else {
-                Toast.makeText(this, "😅 Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -104,15 +101,15 @@ class MainActivity : AppCompatActivity() {
                 if (ultimoNeto > 0) {
                     generarPDFGenerico(ultimoISR, ultimoIMSS, ultimoNeto)
                 } else {
-                    Toast.makeText(this, "😅 Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
                 }
             } else {
                 isPremium = true
                 binding.adView.visibility = View.GONE
                 binding.cardPremium.visibility = View.GONE
                 binding.btnExportarPDFPremium.visibility = View.VISIBLE
-                binding.btnUpgradeSuperPremium.text = "👑 ¡MEJORA A SÚPER PREMIUM! — Solo \$200 más"
-                Toast.makeText(this, "💎 Premium activado — \$699/año", Toast.LENGTH_LONG).show()
+                binding.btnUpgradeSuperPremium.text = "MEJORA A SÚPER PREMIUM — \$200 más"
+                Toast.makeText(this, "Premium activado — \$699/año", Toast.LENGTH_LONG).show()
                 if (ultimoNeto > 0) {
                     binding.chartGrafica.visibility = View.VISIBLE
                     dibujarGrafica(ultimoISR, ultimoIMSS, ultimoNeto)
@@ -122,7 +119,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnUpgradeSuperPremium.setOnClickListener {
             if (!isSuperPremium) {
-                val mensaje = if (isPremium) "¡Upgrade completado por \$200!" else "👑 Súper Premium activado — \$899/año"
+                val mensaje = if (isPremium) "¡Upgrade completado por \$200!" else "Súper Premium activado — \$899/año"
                 isSuperPremium = true
                 isPremium = true
                 binding.adView.visibility = View.GONE
@@ -141,7 +138,7 @@ class MainActivity : AppCompatActivity() {
                 if (ultimoNeto > 0) {
                     mostrarDialogPDF()
                 } else {
-                    Toast.makeText(this, "😅 Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -178,7 +175,7 @@ class MainActivity : AppCompatActivity() {
         deduccionesManual = binding.etDeducciones.text.toString().toDoubleOrNull() ?: 0.0
 
         if (bruto <= 0) {
-            Toast.makeText(this, "😅 Ingresa un sueldo bruto válido", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Ingresa un sueldo bruto válido", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -186,13 +183,14 @@ class MainActivity : AppCompatActivity() {
         val gravable = bruto - deduccionesManual
 
         if (gravable <= 0) {
-            Toast.makeText(this, "🤔 El ingreso gravable es 0", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "El ingreso gravable es 0", Toast.LENGTH_SHORT).show()
             return
         }
 
         val detalleAntes = calcularISRDetalle(gravable)
         val detalleDespues = aplicarSubsidio(detalleAntes, gravable)
         ultimoSubsidioAplicado = detalleDespues.isr < detalleAntes.isr
+        ultimoSubsidioMonto = detalleAntes.isr - detalleDespues.isr
 
         val neto = bruto - detalleDespues.isr - imss - deduccionesManual
         val netoRedondeado = (neto * 100).roundToInt() / 100.0
@@ -202,20 +200,20 @@ class MainActivity : AppCompatActivity() {
         ultimoNeto = netoRedondeado
 
         binding.tvResultado.text = """
-            💰 Sueldo Neto: ${String.format("%,.2f", netoRedondeado)} MXN
-            🔥 ISR: ${String.format("%,.2f", detalleDespues.isr)} MXN
-            🏥 IMSS (2.375%): ${String.format("%,.2f", imss)} MXN
-            📋 Deducciones: ${String.format("%,.2f", deduccionesManual)} MXN
-            
-            Cálculo estimado SAT 2026
+            Sueldo neto: ${String.format("%,.2f", netoRedondeado)} MXN
+            ISR: ${String.format("%,.2f", detalleDespues.isr)} MXN
+            IMSS (2.375%): ${String.format("%,.2f", imss)} MXN
+            Deducciones: ${String.format("%,.2f", deduccionesManual)} MXN
+
+            Estimación con la tarifa mensual ISR 2026
         """.trimIndent()
 
+        binding.tvEmote.textSize = 16f
         binding.tvEmote.text = when {
-            neto >= bruto * 0.85 -> "🤑 ¡Estás en la cima, jefe!"
-            neto >= bruto * 0.70 -> "😎 ¡Sigue rico!"
-            neto >= bruto * 0.55 -> "🙂 No está mal, eh"
-            neto >= bruto * 0.40 -> "😬 Uy… aprieta el cinturón"
-            else -> "😭 El SAT mordió fuerte esta vez"
+            neto >= bruto * 0.85 -> "Retención baja respecto a tu ingreso."
+            neto >= bruto * 0.70 -> "Retención moderada respecto a tu ingreso."
+            neto >= bruto * 0.55 -> "Retención considerable respecto a tu ingreso."
+            else -> "Retención alta respecto a tu ingreso."
         }
 
         binding.tvEmote.animate().alpha(1f).setDuration(600).start()
@@ -233,33 +231,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun calcularISRDetalle(gravable: Double): ISRDetalle {
-        // Tarifa MENSUAL ISR 2026 (DOF 28-dic-2025, Anexo 8 RMF 2026)
-        val tramos = listOf(
-            TramoISR(0.01, 844.59, 0.00, 1.92),
-            TramoISR(844.60, 7168.51, 16.22, 6.40),
-            TramoISR(7168.52, 12598.02, 420.95, 10.88),
-            TramoISR(12598.03, 14644.64, 1011.68, 16.00),
-            TramoISR(14644.65, 17533.64, 1339.14, 17.92),
-            TramoISR(17533.65, 35362.83, 1856.84, 21.36),
-            TramoISR(35362.84, 55736.68, 5665.16, 23.52),
-            TramoISR(55736.69, 106410.50, 10457.09, 30.00),
-            TramoISR(106410.51, 141880.66, 25659.23, 32.00),
-            TramoISR(141880.67, 425641.99, 37009.69, 34.00),
-            TramoISR(425642.00, Double.MAX_VALUE, 133488.54, 35.00)
-        )
-        for (tramo in tramos) {
+        val c = MotorFiscal.ACTUAL
+        for (tramo in c.tarifaMensual) {
             if (gravable <= tramo.limSup) {
                 val excedente = gravable - tramo.limInf
-                val marginal = excedente * (tramo.tasa / 100)
-                return ISRDetalle(marginal + tramo.cuota, tramo.limInf, excedente, tramo.tasa, marginal, tramo.cuota)
+                val marginal = excedente * tramo.tasa
+                return ISRDetalle(
+                    MotorFiscal.redondea(marginal + tramo.cuota),
+                    tramo.limInf, excedente, tramo.tasa * 100.0, marginal, tramo.cuota
+                )
             }
         }
         return ISRDetalle(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     }
 
     private fun aplicarSubsidio(detalle: ISRDetalle, gravable: Double): ISRDetalle {
-        if (gravable > 11492.66) return detalle
-        return detalle.copy(isr = max(0.0, detalle.isr - 536.22))
+        val c = MotorFiscal.ACTUAL
+        if (gravable > c.subsidioLimite) return detalle
+        return detalle.copy(isr = max(0.0, detalle.isr - c.subsidioMensual))
     }
 
     private fun dibujarGrafica(isr: Double, imss: Double, neto: Double) {
@@ -369,7 +358,7 @@ class MainActivity : AppCompatActivity() {
         paint.color = Color.WHITE
         paint.textSize = 11f
         paint.isFakeBoldText = false
-        canvas.drawText("ISR Calculadora MX 2026  •  Tablas SAT vigentes", 40f, 60f, paint)
+        canvas.drawText("ISR Calculadora MX 2026  •  Tarifa mensual ISR 2026", 40f, 60f, paint)
         canvas.drawText("Fecha: $fecha", 40f, 76f, paint)
         if (despacho.isNotEmpty()) {
             paint.textSize = 12f
@@ -395,7 +384,7 @@ class MainActivity : AppCompatActivity() {
         paint.textSize = 9f
         paint.isFakeBoldText = false
         canvas.drawText("Generado por ISR Calculadora MX 2026  •  Cálculo estimado — no sustituye declaración oficial ante el SAT", 20f, 818f, paint)
-        canvas.drawText("Basado en tablas SAT 2026 oficiales  •  Versión Súper Premium", 20f, 832f, paint)
+        canvas.drawText("Estimación basada en la tarifa mensual del art. 96 LISR, año 2026", 20f, 832f, paint)
     }
 
     private fun getNombreArchivo(sufijo: String): String {
@@ -458,10 +447,10 @@ class MainActivity : AppCompatActivity() {
             canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
             if (ultimoSubsidioAplicado) {
                 paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al Empleo SAT 2026:", 50f, y, paint)
+                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
                 paint.isFakeBoldText = true
                 paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$536.22 MXN", 380f, y, paint)
+                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
                 paint.color = Color.DKGRAY; y += 20f
             }
             y += 10f
@@ -501,7 +490,7 @@ class MainActivity : AppCompatActivity() {
             }
             startActivity(Intent.createChooser(intent, "Compartir reporte ISR"))
         } catch (e: Exception) {
-            Toast.makeText(this, "❌ Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -541,10 +530,10 @@ class MainActivity : AppCompatActivity() {
             canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
             if (ultimoSubsidioAplicado) {
                 paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al Empleo:", 50f, y, paint)
+                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
                 paint.isFakeBoldText = true
                 paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$536.22 MXN", 380f, y, paint)
+                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
                 paint.color = Color.DKGRAY; y += 20f
             }
             y += 15f
@@ -571,10 +560,10 @@ class MainActivity : AppCompatActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(intent)
-            Toast.makeText(this, "✅ PDF Premium guardado", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "PDF Premium guardado", Toast.LENGTH_LONG).show()
             doc.close()
         } catch (e: Exception) {
-            Toast.makeText(this, "❌ Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -628,10 +617,10 @@ class MainActivity : AppCompatActivity() {
             canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
             if (ultimoSubsidioAplicado) {
                 paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al Empleo SAT 2026:", 50f, y, paint)
+                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
                 paint.isFakeBoldText = true
                 paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$536.22 MXN", 380f, y, paint)
+                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
                 paint.color = Color.DKGRAY; y += 20f
             }
             y += 10f
@@ -668,10 +657,10 @@ class MainActivity : AppCompatActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(intent)
-            Toast.makeText(this, "✅ PDF Profesional guardado", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "PDF Profesional guardado", Toast.LENGTH_LONG).show()
             doc.close()
         } catch (e: Exception) {
-            Toast.makeText(this, "❌ Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }
