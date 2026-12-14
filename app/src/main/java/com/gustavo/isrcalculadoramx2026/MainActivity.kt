@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val imss = if (binding.switchIMSS.isChecked) bruto * 0.02375 else 0.0
-        val gravable = bruto - deduccionesManual - imss
+        val gravable = bruto - deduccionesManual
 
         if (gravable <= 0) {
             Toast.makeText(this, "🤔 El ingreso gravable es 0", Toast.LENGTH_SHORT).show()
@@ -233,18 +233,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun calcularISRDetalle(gravable: Double): ISRDetalle {
+        // Tarifa MENSUAL ISR 2026 (DOF 28-dic-2025, Anexo 8 RMF 2026)
         val tramos = listOf(
-            TramoISR(0.01, 10135.11, 0.00, 1.92),
-            TramoISR(10135.12, 86022.11, 194.59, 6.40),
-            TramoISR(86022.12, 151176.19, 5051.37, 10.88),
-            TramoISR(151176.20, 176935.68, 12140.16, 16.00),
-            TramoISR(176935.69, 210403.68, 16069.68, 17.92),
-            TramoISR(210403.69, 424354.00, 22282.08, 21.36),
-            TramoISR(424354.01, 668840.16, 67981.92, 23.52),
-            TramoISR(668840.17, 1276926.00, 125485.08, 30.00),
-            TramoISR(1276926.01, 1702567.92, 307910.76, 32.00),
-            TramoISR(1702567.93, 5107703.88, 444116.28, 34.00),
-            TramoISR(5107703.89, Double.MAX_VALUE, 1601862.48, 35.00)
+            TramoISR(0.01, 844.59, 0.00, 1.92),
+            TramoISR(844.60, 7168.51, 16.22, 6.40),
+            TramoISR(7168.52, 12598.02, 420.95, 10.88),
+            TramoISR(12598.03, 14644.64, 1011.68, 16.00),
+            TramoISR(14644.65, 17533.64, 1339.14, 17.92),
+            TramoISR(17533.65, 35362.83, 1856.84, 21.36),
+            TramoISR(35362.84, 55736.68, 5665.16, 23.52),
+            TramoISR(55736.69, 106410.50, 10457.09, 30.00),
+            TramoISR(106410.51, 141880.66, 25659.23, 32.00),
+            TramoISR(141880.67, 425641.99, 37009.69, 34.00),
+            TramoISR(425642.00, Double.MAX_VALUE, 133488.54, 35.00)
         )
         for (tramo in tramos) {
             if (gravable <= tramo.limSup) {
