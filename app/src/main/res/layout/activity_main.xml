@@ -53,15 +53,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="8dp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="💎 v.25 Certified by Altea-Garay"
-                android:textColor="#BB86FC"
-                android:textSize="12sp"
-                android:gravity="center"
-                android:layout_marginBottom="24dp" />
-
             <EditText
                 android:id="@+id/etNombre"
                 android:layout_width="match_parent"
@@ -131,6 +122,17 @@
                 android:textColor="#000000"
                 android:textStyle="bold"
                 android:textSize="18sp"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnAguinaldo"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="AGUINALDO Y PRIMA VACACIONAL"
+                android:backgroundTint="#004D39"
+                android:textColor="#D4AF37"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:layout_marginBottom="30dp" />
 
             <TextView
@@ -167,12 +169,6 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="💡"
-                        android:textSize="20sp"
-                        android:layout_marginEnd="12dp"/>
-                    <TextView
                         android:id="@+id/tvTipTexto"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -195,7 +191,7 @@
                 android:id="@+id/btnExportarPDFPremium"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="💎 Exportar PDF Premium"
+                android:text="Exportar PDF Premium"
                 android:backgroundTint="#FF8F00"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
@@ -207,7 +203,7 @@
                 android:id="@+id/btnGenerarPDFProfesional"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="👑 Generar PDF Profesional"
+                android:text="Generar PDF Profesional"
                 android:backgroundTint="#D4AF37"
                 android:textColor="#000000"
                 android:textSize="15sp"
@@ -244,7 +240,7 @@
                                 android:layout_width="0dp"
                                 android:layout_weight="1"
                                 android:layout_height="wrap_content"
-                                android:text="💎 Plan PREMIUM"
+                                android:text="Plan Premium"
                                 android:textColor="#FF8F00"
                                 android:textSize="16sp"
                                 android:textStyle="bold"/>
@@ -266,7 +262,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="✅  Sin anuncios\n✅  Reportes PDF profesionales\n✅  Cálculos ilimitados\n✅  Tablas SAT siempre actualizadas"
+                            android:text="Sin anuncios\nReportes PDF profesionales\nCálculos ilimitados\nTablas fiscales del año vigente"
                             android:textColor="#CCCCCC"
                             android:textSize="12sp"
                             android:layout_marginBottom="12dp"/>
@@ -309,14 +305,14 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="👑 Súper Premium"
+                                    android:text="Super Premium"
                                     android:textColor="#FFD700"
                                     android:textSize="16sp"
                                     android:textStyle="bold"/>
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text=" ⭐ Popular"
+                                    android:text="  Popular"
                                     android:textColor="#FF8F00"
                                     android:textSize="11sp"
                                     android:textStyle="bold"/>
@@ -332,14 +328,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Solo $200 más que Premium"
+                            android:text="$200 más que Premium"
                             android:textColor="#AAAAAA"
                             android:textSize="11sp"
                             android:layout_marginBottom="10dp"/>
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="✅  Todo lo del Plan Premium\n✅  Nombre de tu Despacho en el PDF\n✅  Gráficas de barras comparativas\n✅  Firma profesional como elaborador\n✅  Acceso prioritario a Asesoría IA"
+                            android:text="Todo lo del Plan Premium\nNombre de tu despacho en el PDF\nGráficas de barras comparativas\nFirma profesional como elaborador"
                             android:textColor="#CCCCCC"
                             android:textSize="12sp"
                             android:layout_marginBottom="12dp"/>
