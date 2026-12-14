@@ -15,9 +15,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Create gradlew
         run: |
           gradle wrapper --gradle-version 8.5 --distribution-type bin
@@ -57,4 +54,3 @@ jobs:
         with:
           name: ISR-Release-AAB
           path: app/build/outputs/bundle/release/app-release.aab
-          
