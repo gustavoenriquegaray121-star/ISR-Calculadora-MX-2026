@@ -273,6 +273,8 @@ class ResicoActivity : AppCompatActivity() {
             "en RESICO no hay deducciones; en honorarios se restan los gastos autorizados (aquí, los que indicaste) " +
             "y los pagos provisionales reales se acumulan durante el año, por lo que este dato es aproximado.")
 
+        SesionCalculos.resico = DatosResico(r, ingresos, moral, gastos, isrSueldo, isrHonorarios)
+
         panel.visibility = View.VISIBLE
     }
 }
