@@ -16,6 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import java.util.Locale
 
 class AguinaldoActivity : AppCompatActivity() {
@@ -48,7 +49,7 @@ class AguinaldoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(Color.parseColor("#001F18"))
+        scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_marmol)
 
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
@@ -69,7 +70,7 @@ class AguinaldoActivity : AppCompatActivity() {
         t1.setTypeface(null, Typeface.BOLD)
         t1.setTextColor(dorado)
         val t2 = TextView(this)
-        t2.text = "Estimación de ISR con la tarifa mensual 2026"
+        t2.text = "Estimación de ISR con la tarifa mensual " + MotorFiscal.ACTUAL.anio
         t2.textSize = 13f
         t2.setTextColor(Color.WHITE)
         t2.setPadding(0, dp(4), 0, 0)
@@ -239,7 +240,6 @@ class AguinaldoActivity : AppCompatActivity() {
             nota.setPadding(0, dp(8), 0, 0)
             panel.addView(nota)
         }
-
         SesionCalculos.prestaciones = DatosPrestaciones(sueldo, diasAg, diasTr, diasVac, pct, ag, pr)
 
         panel.visibility = android.view.View.VISIBLE
