@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import java.util.Locale
 
 class IvaActivity : AppCompatActivity() {
@@ -53,7 +54,7 @@ class IvaActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(Color.parseColor("#001F18"))
+        scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_marmol)
 
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
