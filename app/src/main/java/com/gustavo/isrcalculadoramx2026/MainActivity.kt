@@ -3,11 +3,7 @@ package com.gustavo.isrcalculadoramx2026
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.pdf.PdfDocument
 import android.os.Bundle
-import android.os.Environment
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -20,11 +16,6 @@ import com.github.mikephil.charting.data.PieEntry
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.MobileAds
 import com.gustavo.isrcalculadoramx2026.databinding.ActivityMainBinding
-import java.io.File
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -82,10 +73,11 @@ class MainActivity : AppCompatActivity() {
         binding.btnExportarPDF.setOnClickListener {
             if (!PremiumManager.esPremium(this)) {
                 PremiumManager.mostrarInvitacion(this)
-            } else if (ultimoNeto > 0) {
+            } else if (SesionCalculos.sueldo != null || SesionCalculos.resico != null ||
+                SesionCalculos.prestaciones != null) {
                 mostrarDialogPDF()
             } else {
-                Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Primero haz un cálculo para incluirlo en el reporte", Toast.LENGTH_LONG).show()
             }
         }
 
@@ -141,11 +133,11 @@ class MainActivity : AppCompatActivity() {
         val btnShare = dialog.findViewById<Button>(R.id.btn_share_pdf)
         val btnSave = dialog.findViewById<Button>(R.id.btn_save_pdf)
         btnShare.setOnClickListener {
-            generarYCompartirPDF(ultimoISR, ultimoIMSS, ultimoNeto)
+            generarReporte(true)
             dialog.dismiss()
         }
         btnSave.setOnClickListener {
-            generarPDFProfesional(ultimoISR, ultimoIMSS, ultimoNeto)
+            generarReporte(false)
             dialog.dismiss()
         }
         dialog.show()
@@ -180,6 +172,10 @@ class MainActivity : AppCompatActivity() {
         ultimoISR = detalleDespues.isr
         ultimoIMSS = imss
         ultimoNeto = netoRedondeado
+        SesionCalculos.sueldo = DatosSueldo(
+            bruto, deduccionesManual, imss,
+            detalleAntes.isr, ultimoSubsidioMonto, detalleDespues.isr, netoRedondeado
+        )
 
         binding.tvResultado.text = """
             Sueldo neto: ${String.format("%,.2f", netoRedondeado)} MXN
@@ -271,305 +267,29 @@ class MainActivity : AppCompatActivity() {
         binding.chartGrafica.invalidate()
     }
 
-    private fun dibujarBarrasPDF(canvas: android.graphics.Canvas, paint: Paint, isr: Double, imss: Double, neto: Double, startY: Float) {
-        val total = isr + imss + neto
-        val maxBarWidth = 250f
-        val barHeight = 22f
-        val barLeft = 40f
-        val montoX = 310f
-        val pctX = 460f
-        var y = startY
-
-        data class Fila(val label: String, val valor: Double, val color: Int)
-        val filas = mutableListOf<Fila>()
-        if (deduccionesManual > 0) filas.add(Fila("Deducciones", deduccionesManual, Color.parseColor("#9C27B0")))
-        if (isr > 0) filas.add(Fila("ISR Retenido", isr, Color.parseColor("#C8A000")))
-        if (imss > 0) filas.add(Fila("IMSS (2.375%)", imss, Color.parseColor("#E07000")))
-        filas.add(Fila("Sueldo Neto", neto, Color.parseColor("#007A3D")))
-
-        paint.textSize = 10f
-        paint.isFakeBoldText = true
-        paint.color = Color.parseColor("#004D39")
-        canvas.drawText("CONCEPTO", barLeft, y, paint)
-        canvas.drawText("MONTO", montoX, y, paint)
-        canvas.drawText("% DEL BRUTO", pctX, y, paint)
-        y += 8f
-        paint.color = Color.parseColor("#D4AF37")
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 0.5f
-        canvas.drawLine(barLeft, y, 555f, y, paint)
-        y += 14f
-        paint.style = Paint.Style.FILL
-
-        for (fila in filas) {
-            val pct = if (total > 0) (fila.valor / total * 100) else 0.0
-            val barWidth = (fila.valor / total * maxBarWidth).toFloat()
-            paint.color = Color.DKGRAY
-            paint.textSize = 11f
-            paint.isFakeBoldText = false
-            canvas.drawText(fila.label, barLeft, y + barHeight * 0.7f, paint)
-            paint.color = fila.color
-            val barRect = RectF(barLeft, y + barHeight + 2f, barLeft + barWidth, y + barHeight + 2f + 10f)
-            canvas.drawRoundRect(barRect, 4f, 4f, paint)
-            paint.color = Color.parseColor("#E8E8E8")
-            val barBgRect = RectF(barLeft + barWidth, y + barHeight + 2f, barLeft + maxBarWidth, y + barHeight + 2f + 10f)
-            canvas.drawRoundRect(barBgRect, 4f, 4f, paint)
-            paint.color = Color.parseColor("#222222")
-            paint.textSize = 11f
-            paint.isFakeBoldText = true
-            canvas.drawText("$${String.format("%,.2f", fila.valor)}", montoX, y + barHeight * 0.7f, paint)
-            paint.color = Color.parseColor("#555555")
-            paint.isFakeBoldText = false
-            canvas.drawText("${String.format("%.1f", pct)}%", pctX, y + barHeight * 0.7f, paint)
-            y += barHeight + 18f
-        }
-    }
-
-    private fun dibujarHeaderPDF(canvas: android.graphics.Canvas, paint: Paint, titulo: String, fecha: String, nombreUsuario: String, despacho: String) {
-        val headerHeight = if (despacho.isNotEmpty()) 125f else 110f
-        paint.color = Color.parseColor("#004D39")
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, 595f, headerHeight, paint)
-        paint.color = Color.parseColor("#D4AF37")
-        canvas.drawRect(0f, headerHeight - 5f, 595f, headerHeight + 2f, paint)
-        paint.color = Color.parseColor("#D4AF37")
-        paint.textSize = 20f
-        paint.isFakeBoldText = true
-        paint.style = Paint.Style.FILL
-        canvas.drawText(titulo, 40f, 40f, paint)
-        paint.color = Color.WHITE
-        paint.textSize = 11f
-        paint.isFakeBoldText = false
-        canvas.drawText("ISR Calculadora MX 2026  •  Tarifa mensual ISR 2026", 40f, 60f, paint)
-        canvas.drawText("Fecha: $fecha", 40f, 76f, paint)
-        if (despacho.isNotEmpty()) {
-            paint.textSize = 12f
-            paint.isFakeBoldText = true
-            paint.color = Color.parseColor("#FFD700")
-            canvas.drawText("Preparado por: $despacho", 40f, 94f, paint)
-            paint.isFakeBoldText = false
-            paint.textSize = 11f
-            paint.color = Color.WHITE
-            canvas.drawText("Titular: $nombreUsuario", 40f, 110f, paint)
-        } else {
-            canvas.drawText("Titular: $nombreUsuario", 40f, 94f, paint)
-        }
-    }
-
-    private fun dibujarFooterPDF(canvas: android.graphics.Canvas, paint: Paint) {
-        paint.color = Color.parseColor("#004D39")
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 800f, 595f, 842f, paint)
-        paint.color = Color.parseColor("#D4AF37")
-        canvas.drawRect(0f, 797f, 595f, 801f, paint)
-        paint.color = Color.WHITE
-        paint.textSize = 9f
-        paint.isFakeBoldText = false
-        canvas.drawText("Generado por ISR Calculadora MX 2026  •  Cálculo estimado — no sustituye declaración oficial ante el SAT", 20f, 818f, paint)
-        canvas.drawText("Estimación basada en la tarifa mensual del art. 96 LISR, año 2026", 20f, 832f, paint)
-    }
-
-    private fun getNombreArchivo(sufijo: String): String {
-        val nombreUsuario = binding.etNombre.text.toString().trim()
-        return if (nombreUsuario.isNotEmpty()) {
-            "Reporte_ISR_2026_${nombreUsuario.replace(" ", "_")}_$sufijo.pdf"
-        } else {
-            "Reporte_ISR_2026_$sufijo.pdf"
-        }
-    }
-
-    private fun generarYCompartirPDF(isr: Double, imss: Double, neto: Double) {
+    private fun generarReporte(compartir: Boolean) {
         try {
-            val nombreUsuario = binding.etNombre.text.toString().trim().ifEmpty { "Contribuyente" }
+            val titular = binding.etNombre.text.toString().trim()
             val despacho = binding.etDespacho.text.toString().trim()
-            val fecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
-            val doc = PdfDocument()
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-            val canvas = page.canvas
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            dibujarHeaderPDF(canvas, paint, "REPORTE PROFESIONAL ISR 2026", fecha, nombreUsuario, despacho)
-            var y = if (despacho.isNotEmpty()) 145f else 130f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("DATOS DE ENTRADA", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.strokeWidth = 1f
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 16f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.DKGRAY
-            paint.textSize = 12f
-            paint.isFakeBoldText = false
-            canvas.drawText("Sueldo Bruto Mensual:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", bruto)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("Deducciones Manuales:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", deduccionesManual)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("Cuota IMSS Obrera (2.375%):", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", imss)} MXN", 380f, y, paint); y += 30f
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("CÁLCULO ISR", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 16f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.DKGRAY
-            paint.textSize = 12f
-            paint.isFakeBoldText = false
-            canvas.drawText("ISR Calculado:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
-            if (ultimoSubsidioAplicado) {
-                paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
-                paint.isFakeBoldText = true
-                paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
-                paint.color = Color.DKGRAY; y += 20f
+            val archivo = ReportePDF(this, titular, despacho).generar()
+            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", archivo)
+            if (compartir) {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(intent, "Compartir reporte fiscal"))
+            } else {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/pdf")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(intent)
+                Toast.makeText(this, "Reporte PDF guardado", Toast.LENGTH_LONG).show()
             }
-            y += 10f
-            paint.color = Color.parseColor("#004D39")
-            paint.style = Paint.Style.FILL
-            val rect = RectF(35f, y, 560f, y + 50f)
-            canvas.drawRoundRect(rect, 8f, 8f, paint)
-            paint.color = Color.parseColor("#D4AF37")
-            paint.textSize = 16f
-            paint.isFakeBoldText = true
-            canvas.drawText("SUELDO NETO FINAL:", 50f, y + 22f, paint)
-            canvas.drawText("${String.format("%,.2f", neto)} MXN", 350f, y + 22f, paint)
-            paint.color = Color.WHITE
-            paint.textSize = 10f
-            paint.isFakeBoldText = false
-            canvas.drawText("Ingreso disponible después de impuestos y deducciones", 50f, y + 40f, paint)
-            y += 70f
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("DESGLOSE VISUAL", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 14f
-            paint.style = Paint.Style.FILL
-            dibujarBarrasPDF(canvas, paint, isr, imss, neto, y)
-            dibujarFooterPDF(canvas, paint)
-            doc.finishPage(page)
-            val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), getNombreArchivo("Compartir"))
-            doc.writeTo(FileOutputStream(file))
-            doc.close()
-            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/pdf"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(Intent.createChooser(intent, "Compartir reporte ISR"))
         } catch (e: Exception) {
-            Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun generarPDFProfesional(isr: Double, imss: Double, neto: Double) {
-        try {
-            val nombreUsuario = binding.etNombre.text.toString().trim().ifEmpty { "Contribuyente" }
-            val despacho = binding.etDespacho.text.toString().trim()
-            val fecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
-            val doc = PdfDocument()
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-            val canvas = page.canvas
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            dibujarHeaderPDF(canvas, paint, "REPORTE PROFESIONAL ISR 2026", fecha, nombreUsuario, despacho)
-            var y = if (despacho.isNotEmpty()) 145f else 130f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("DATOS DE ENTRADA", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 16f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.DKGRAY
-            paint.textSize = 12f
-            paint.isFakeBoldText = false
-            canvas.drawText("Sueldo Bruto Mensual:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", bruto)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("Deducciones Manuales:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", deduccionesManual)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("Cuota IMSS Obrera (2.375%):", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", imss)} MXN", 380f, y, paint); y += 30f
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("CÁLCULO ISR", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 16f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.DKGRAY
-            paint.textSize = 12f
-            paint.isFakeBoldText = false
-            canvas.drawText("ISR Calculado:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
-            if (ultimoSubsidioAplicado) {
-                paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
-                paint.isFakeBoldText = true
-                paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
-                paint.color = Color.DKGRAY; y += 20f
-            }
-            y += 10f
-            paint.color = Color.parseColor("#004D39")
-            paint.style = Paint.Style.FILL
-            val rect = RectF(35f, y, 560f, y + 50f)
-            canvas.drawRoundRect(rect, 8f, 8f, paint)
-            paint.color = Color.parseColor("#D4AF37")
-            paint.textSize = 16f
-            paint.isFakeBoldText = true
-            canvas.drawText("SUELDO NETO FINAL:", 50f, y + 22f, paint)
-            canvas.drawText("${String.format("%,.2f", neto)} MXN", 350f, y + 22f, paint)
-            paint.color = Color.WHITE
-            paint.textSize = 10f
-            paint.isFakeBoldText = false
-            canvas.drawText("Ingreso disponible después de impuestos y deducciones", 50f, y + 40f, paint)
-            y += 70f
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("DESGLOSE VISUAL", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 14f
-            paint.style = Paint.Style.FILL
-            dibujarBarrasPDF(canvas, paint, isr, imss, neto, y)
-            dibujarFooterPDF(canvas, paint)
-            doc.finishPage(page)
-            val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), getNombreArchivo("Premium"))
-            doc.writeTo(FileOutputStream(file))
-            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/pdf")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(intent)
-            Toast.makeText(this, "PDF Profesional guardado", Toast.LENGTH_LONG).show()
-            doc.close()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "No se pudo generar el PDF: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }
