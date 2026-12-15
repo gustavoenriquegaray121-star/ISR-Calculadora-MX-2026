@@ -1,11 +1,27 @@
-<resources xmlns:tools="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.ISRCalculadoraMX2026" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#D4AF37</item>
+        <item name="colorPrimaryVariant">#001F18</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorSecondary">#D4AF37</item>
+        <item name="colorSecondaryVariant">#B8922B</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="android:statusBarColor">#001F18</item>
+        <item name="android:navigationBarColor">#001F18</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#001F18</item>
     </style>
 
     <style name="Theme.App.Splash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#D4AF37</item>
+        <item name="colorPrimaryVariant">#001F18</item>
+        <item name="colorOnPrimary">#000000</item>
         <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:statusBarColor">@color/verde_esmeralda_base</item>
+        <item name="android:navigationBarColor">#001F18</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
 </resources>
