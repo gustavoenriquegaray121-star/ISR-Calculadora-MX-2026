@@ -239,6 +239,9 @@ class AguinaldoActivity : AppCompatActivity() {
             nota.setPadding(0, dp(8), 0, 0)
             panel.addView(nota)
         }
+
+        SesionCalculos.prestaciones = DatosPrestaciones(sueldo, diasAg, diasTr, diasVac, pct, ag, pr)
+
         panel.visibility = android.view.View.VISIBLE
     }
 }
