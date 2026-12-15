@@ -40,8 +40,7 @@ data class ISRDetalle(
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private var isPremium = false
-    private var isSuperPremium = false
+    private var anunciosCargados = false
     private var ultimoISR = 0.0
     private var ultimoIMSS = 0.0
     private var ultimoNeto = 0.0
@@ -68,28 +67,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         MobileAds.initialize(this) {}
-        val adRequest = AdRequest.Builder().build()
-        binding.adView.loadAd(adRequest)
 
         binding.tvEmote.alpha = 0f
         binding.tvResultado.text = ""
 
         binding.btnCalcular.setOnClickListener { calcularISR() }
 
-        binding.btnAguinaldo.setOnClickListener {
-            startActivity(Intent(this, AguinaldoActivity::class.java))
+        binding.btnIva.setOnClickListener {
+            startActivity(Intent(this, IvaActivity::class.java))
         }
+        binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
+        binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
 
-        binding.btnExportarPDFPremium.setOnClickListener {
-            if (ultimoNeto > 0) {
-                generarPDFGenerico(ultimoISR, ultimoIMSS, ultimoNeto)
-            } else {
-                Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        binding.btnGenerarPDFProfesional.setOnClickListener {
-            if (ultimoNeto > 0) {
+        binding.btnExportarPDF.setOnClickListener {
+            if (!PremiumManager.esPremium(this)) {
+                PremiumManager.mostrarInvitacion(this)
+            } else if (ultimoNeto > 0) {
                 mostrarDialogPDF()
             } else {
                 Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
@@ -97,50 +90,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnUpgradePremium.setOnClickListener {
-            if (isPremium) {
-                if (ultimoNeto > 0) {
-                    generarPDFGenerico(ultimoISR, ultimoIMSS, ultimoNeto)
-                } else {
-                    Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                isPremium = true
-                binding.adView.visibility = View.GONE
-                binding.cardPremium.visibility = View.GONE
-                binding.btnExportarPDFPremium.visibility = View.VISIBLE
-                binding.btnUpgradeSuperPremium.text = "MEJORA A SÚPER PREMIUM — \$200 más"
-                Toast.makeText(this, "Premium activado — \$699/año", Toast.LENGTH_LONG).show()
-                if (ultimoNeto > 0) {
-                    binding.chartGrafica.visibility = View.VISIBLE
-                    dibujarGrafica(ultimoISR, ultimoIMSS, ultimoNeto)
-                }
-            }
+            PremiumManager.mostrarInvitacion(this)
         }
 
-        binding.btnUpgradeSuperPremium.setOnClickListener {
-            if (!isSuperPremium) {
-                val mensaje = if (isPremium) "¡Upgrade completado por \$200!" else "Súper Premium activado — \$899/año"
-                isSuperPremium = true
-                isPremium = true
-                binding.adView.visibility = View.GONE
-                binding.cardPremium.visibility = View.GONE
-                binding.cardSuperPremium.visibility = View.GONE
-                binding.btnExportarPDFPremium.visibility = View.GONE
-                binding.btnGenerarPDFProfesional.visibility = View.VISIBLE
-                binding.etNombre.visibility = View.VISIBLE
-                binding.etDespacho.visibility = View.VISIBLE
-                Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
-                if (ultimoNeto > 0) {
-                    binding.chartGrafica.visibility = View.VISIBLE
-                    dibujarGrafica(ultimoISR, ultimoIMSS, ultimoNeto)
-                }
-            } else {
-                if (ultimoNeto > 0) {
-                    mostrarDialogPDF()
-                } else {
-                    Toast.makeText(this, "Primero calcula un sueldo", Toast.LENGTH_SHORT).show()
-                }
+        aplicarEstadoPremium()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        aplicarEstadoPremium()
+    }
+
+    private fun abrirPremium(destino: Class<*>) {
+        if (PremiumManager.esPremium(this)) {
+            startActivity(Intent(this, destino))
+        } else {
+            PremiumManager.mostrarInvitacion(this)
+        }
+    }
+
+    private fun aplicarEstadoPremium() {
+        val premium = PremiumManager.esPremium(this)
+        binding.cardPremium.visibility = if (premium) View.GONE else View.VISIBLE
+        binding.etNombre.visibility = if (premium) View.VISIBLE else View.GONE
+        binding.etDespacho.visibility = if (premium) View.VISIBLE else View.GONE
+        if (premium) {
+            binding.adView.visibility = View.GONE
+        } else {
+            binding.adView.visibility = View.VISIBLE
+            if (!anunciosCargados) {
+                binding.adView.loadAd(AdRequest.Builder().build())
+                anunciosCargados = true
             }
+            binding.chartGrafica.visibility = View.GONE
         }
     }
 
@@ -219,7 +201,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvEmote.animate().alpha(1f).setDuration(600).start()
         mostrarTipFiscal()
 
-        if (isPremium) {
+        if (PremiumManager.esPremium(this)) {
             binding.chartGrafica.visibility = View.VISIBLE
             dibujarGrafica(ultimoISR, ultimoIMSS, ultimoNeto)
         }
@@ -494,79 +476,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun generarPDFGenerico(isr: Double, imss: Double, neto: Double) {
-        try {
-            val nombreUsuario = binding.etNombre.text.toString().trim().ifEmpty { "Contribuyente" }
-            val despacho = binding.etDespacho.text.toString().trim()
-            val fecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
-            val doc = PdfDocument()
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-            val canvas = page.canvas
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            dibujarHeaderPDF(canvas, paint, "REPORTE PREMIUM ISR 2026", fecha, nombreUsuario, despacho)
-            var y = if (despacho.isNotEmpty()) 145f else 130f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.parseColor("#004D39")
-            paint.textSize = 13f
-            paint.isFakeBoldText = true
-            canvas.drawText("RESUMEN FISCAL", 40f, y, paint); y += 22f
-            paint.color = Color.parseColor("#D4AF37")
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(40f, y, 555f, y, paint); y += 16f
-            paint.style = Paint.Style.FILL
-            paint.color = Color.DKGRAY
-            paint.textSize = 12f
-            paint.isFakeBoldText = false
-            canvas.drawText("Sueldo Bruto:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", bruto)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("IMSS (2.375%):", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", imss)} MXN", 380f, y, paint); y += 20f
-            paint.isFakeBoldText = false
-            canvas.drawText("ISR Retenido:", 50f, y, paint)
-            paint.isFakeBoldText = true
-            canvas.drawText("${String.format("%,.2f", isr)} MXN", 380f, y, paint); y += 20f
-            if (ultimoSubsidioAplicado) {
-                paint.isFakeBoldText = false
-                canvas.drawText("Subsidio al empleo (ya aplicado):", 50f, y, paint)
-                paint.isFakeBoldText = true
-                paint.color = Color.parseColor("#00796B")
-                canvas.drawText("-\$" + String.format("%,.2f", ultimoSubsidioMonto) + " MXN", 380f, y, paint)
-                paint.color = Color.DKGRAY; y += 20f
-            }
-            y += 15f
-            paint.color = Color.parseColor("#004D39")
-            paint.style = Paint.Style.FILL
-            val rect = RectF(35f, y, 560f, y + 50f)
-            canvas.drawRoundRect(rect, 8f, 8f, paint)
-            paint.color = Color.parseColor("#D4AF37")
-            paint.textSize = 16f
-            paint.isFakeBoldText = true
-            canvas.drawText("SUELDO NETO:", 50f, y + 22f, paint)
-            canvas.drawText("${String.format("%,.2f", neto)} MXN", 350f, y + 22f, paint)
-            paint.color = Color.WHITE
-            paint.textSize = 10f
-            paint.isFakeBoldText = false
-            canvas.drawText("Ingreso disponible después de impuestos", 50f, y + 40f, paint)
-            dibujarFooterPDF(canvas, paint)
-            doc.finishPage(page)
-            val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), getNombreArchivo("Premium"))
-            doc.writeTo(FileOutputStream(file))
-            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/pdf")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(intent)
-            Toast.makeText(this, "PDF Premium guardado", Toast.LENGTH_LONG).show()
-            doc.close()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error PDF: ${e.message}", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     private fun generarPDFProfesional(isr: Double, imss: Double, neto: Double) {
         try {
             val nombreUsuario = binding.etNombre.text.toString().trim().ifEmpty { "Contribuyente" }
@@ -649,7 +558,7 @@ class MainActivity : AppCompatActivity() {
             dibujarBarrasPDF(canvas, paint, isr, imss, neto, y)
             dibujarFooterPDF(canvas, paint)
             doc.finishPage(page)
-            val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), getNombreArchivo("SuperPremium"))
+            val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), getNombreArchivo("Premium"))
             doc.writeTo(FileOutputStream(file))
             val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
             val intent = Intent(Intent.ACTION_VIEW).apply {
