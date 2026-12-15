@@ -17,7 +17,11 @@ jobs:
 
       - name: Create gradlew
         run: |
+          mkdir -p /tmp/wrap
+          cd /tmp/wrap
           gradle wrapper --gradle-version 8.5 --distribution-type bin
+          cp -r gradlew gradlew.bat gradle "$GITHUB_WORKSPACE/"
+          cd "$GITHUB_WORKSPACE"
           chmod +x gradlew
 
       - name: Generate Keystore
