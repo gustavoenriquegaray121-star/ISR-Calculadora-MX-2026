@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private var ultimoSubsidioMonto = 0.0
     private var bruto = 0.0
     private var deduccionesManual = 0.0
+    private var conImss = true
 
     private val listaTips = listOf(
         "Los honorarios médicos, dentales y de nutrición pagados con tarjeta son deducibles en tu declaración anual.",
@@ -63,6 +64,16 @@ class MainActivity : AppCompatActivity() {
         binding.tvResultado.text = ""
 
         binding.btnCalcular.setOnClickListener { calcularISR() }
+
+        binding.btnImssCon.setOnClickListener {
+            conImss = true
+            pintarImss()
+        }
+        binding.btnImssSin.setOnClickListener {
+            conImss = false
+            pintarImss()
+        }
+        pintarImss()
 
         binding.btnIva.setOnClickListener {
             startActivity(Intent(this, IvaActivity::class.java))
@@ -91,6 +102,22 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         aplicarEstadoPremium()
+    }
+
+    private fun pintarImss() {
+        val activo = Color.BLACK
+        val inactivo = Color.parseColor("#FFD700")
+        if (conImss) {
+            binding.btnImssCon.setBackgroundResource(R.drawable.btn_dorado)
+            binding.btnImssCon.setTextColor(activo)
+            binding.btnImssSin.setBackgroundResource(R.drawable.btn_herramienta)
+            binding.btnImssSin.setTextColor(inactivo)
+        } else {
+            binding.btnImssSin.setBackgroundResource(R.drawable.btn_dorado)
+            binding.btnImssSin.setTextColor(activo)
+            binding.btnImssCon.setBackgroundResource(R.drawable.btn_herramienta)
+            binding.btnImssCon.setTextColor(inactivo)
+        }
     }
 
     private fun abrirPremium(destino: Class<*>) {
@@ -153,7 +180,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val imss = if (binding.switchIMSS.isChecked) bruto * 0.02375 else 0.0
+        val imss = if (conImss) bruto * 0.02375 else 0.0
         val gravable = bruto - deduccionesManual
 
         if (gravable <= 0) {
@@ -183,7 +210,7 @@ class MainActivity : AppCompatActivity() {
             IMSS (2.375%): ${String.format("%,.2f", imss)} MXN
             Deducciones: ${String.format("%,.2f", deduccionesManual)} MXN
 
-            Estimación con la tarifa mensual ISR 2026
+            Estimación con la tarifa mensual ISR ${MotorFiscal.ACTUAL.anio}
         """.trimIndent()
 
         binding.tvEmote.textSize = 16f
