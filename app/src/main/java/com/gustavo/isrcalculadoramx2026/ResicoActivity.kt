@@ -10,7 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
+import androidx.appcompat.widget.AppCompatButton
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -25,8 +25,8 @@ class ResicoActivity : AppCompatActivity() {
 
     private val verde = Color.parseColor("#004D39")
     private val dorado = Color.parseColor("#D4AF37")
-    private val texto = Color.parseColor("#263238")
-    private val gris = Color.parseColor("#607D8B")
+    private val texto = Color.parseColor("#F5F5F5")
+    private val gris = Color.parseColor("#B9CBC4")
 
     private lateinit var etIngresos: EditText
     private lateinit var etPersonasMorales: EditText
@@ -43,7 +43,7 @@ class ResicoActivity : AppCompatActivity() {
         val g = GradientDrawable()
         g.cornerRadius = dp(10).toFloat()
         g.setColor(color)
-        if (borde) g.setStroke(dp(1), Color.parseColor("#C9D3CF"))
+        if (borde) g.setStroke(dp(2), Color.parseColor("#D4AF37"))
         return g
     }
 
@@ -51,7 +51,7 @@ class ResicoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(Color.parseColor("#F4F6F5"))
+        scroll.setBackgroundColor(Color.parseColor("#001F18"))
 
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
@@ -64,7 +64,7 @@ class ResicoActivity : AppCompatActivity() {
         val cab = LinearLayout(this)
         cab.orientation = LinearLayout.VERTICAL
         cab.setPadding(dp(18), dp(18), dp(18), dp(18))
-        cab.background = fondo(verde, false)
+        cab.background = fondo(verde, true)
         val t1 = TextView(this)
         t1.text = "RESICO y comparativo de regímenes"
         t1.textSize = 20f
@@ -83,12 +83,12 @@ class ResicoActivity : AppCompatActivity() {
         etPersonasMorales = campo(col, 8002, "De ese monto, cobrado a personas morales (opcional)")
         etGastos = campo(col, 8003, "Gastos deducibles del mes, solo para el comparativo con honorarios (opcional)")
 
-        val btn = Button(this)
+        val btn = AppCompatButton(this)
         btn.text = "Calcular"
-        btn.setTextColor(Color.WHITE)
+        btn.setTextColor(Color.BLACK)
         btn.isAllCaps = false
         btn.textSize = 16f
-        btn.background = fondo(verde, false)
+        btn.background = fondo(dorado, false)
         val pb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
         pb.topMargin = dp(20)
         btn.layoutParams = pb
@@ -98,18 +98,18 @@ class ResicoActivity : AppCompatActivity() {
         panel = LinearLayout(this)
         panel.orientation = LinearLayout.VERTICAL
         panel.setPadding(dp(16), dp(12), dp(16), dp(12))
-        panel.background = fondo(Color.WHITE, true)
+        panel.background = fondo(Color.parseColor("#0B3D30"), true)
         val pp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         pp.topMargin = dp(16)
         panel.layoutParams = pp
         panel.visibility = View.GONE
         col.addView(panel)
 
-        val volver = Button(this)
+        val volver = AppCompatButton(this)
         volver.text = "Volver"
         volver.isAllCaps = false
-        volver.setTextColor(verde)
-        volver.background = fondo(Color.WHITE, true)
+        volver.setTextColor(dorado)
+        volver.background = fondo(Color.parseColor("#0B3D30"), true)
         val pv = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48))
         pv.topMargin = dp(12)
         volver.layoutParams = pv
@@ -119,7 +119,7 @@ class ResicoActivity : AppCompatActivity() {
         val aviso = TextView(this)
         aviso.text = "Cálculo estimado con fines informativos. Los regímenes fiscales son distintos y " +
             "la mejor opción depende de tu situación. No sustituye la asesoría de un contador."
-        aviso.textSize = 11f
+        aviso.textSize = 12f
         aviso.setTextColor(gris)
         aviso.setPadding(0, dp(14), 0, 0)
         col.addView(aviso)
@@ -130,7 +130,7 @@ class ResicoActivity : AppCompatActivity() {
     private fun campo(contenedor: LinearLayout, id: Int, etiqueta: String): EditText {
         val tv = TextView(this)
         tv.text = etiqueta
-        tv.textSize = 13f
+        tv.textSize = 14f
         tv.setTextColor(texto)
         tv.setPadding(dp(2), dp(16), 0, dp(6))
         contenedor.addView(tv)
@@ -138,10 +138,10 @@ class ResicoActivity : AppCompatActivity() {
         val et = EditText(this)
         et.id = id
         et.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        et.textSize = 16f
+        et.textSize = 18f
         et.setTextColor(texto)
         et.setPadding(dp(14), dp(12), dp(14), dp(12))
-        et.background = fondo(Color.WHITE, true)
+        et.background = fondo(Color.parseColor("#0B3D30"), true)
         contenedor.addView(
             et,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -159,7 +159,7 @@ class ResicoActivity : AppCompatActivity() {
         tv.text = t
         tv.textSize = 15f
         tv.setTypeface(null, Typeface.BOLD)
-        tv.setTextColor(verde)
+        tv.setTextColor(dorado)
         tv.setPadding(0, dp(12), 0, dp(4))
         panel.addView(tv)
     }
@@ -170,12 +170,12 @@ class ResicoActivity : AppCompatActivity() {
         f.setPadding(0, dp(5), 0, dp(5))
         val a = TextView(this)
         a.text = etiqueta
-        a.textSize = 14f
+        a.textSize = 15f
         a.setTextColor(texto)
         a.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         val b = TextView(this)
         b.text = valor
-        b.textSize = 14f
+        b.textSize = 15f
         b.gravity = Gravity.END
         b.setTextColor(texto)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
