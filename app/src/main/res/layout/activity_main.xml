@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#001F18">
+    android:background="@drawable/fondo_marmol">
 
     <ImageView
         android:layout_width="320dp"
@@ -111,16 +111,45 @@
                 android:layout_marginBottom="16dp"
                 android:imeOptions="actionDone" />
 
-            <Switch
-                android:id="@+id/switchIMSS"
-                android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Calcular cuota IMSS obrera (2.375%)"
-                android:textSize="15sp"
+                android:text="Cuota IMSS obrera (2.375%)"
                 android:textColor="#FFD700"
-                android:thumbTint="#FFD700"
-                android:trackTint="#004D40"
-                android:layout_marginBottom="24dp" />
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="24dp">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnImssCon"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="CON IMSS"
+                    android:background="@drawable/btn_dorado"
+                    android:textColor="#000000"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginEnd="6dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnImssSin"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="SIN IMSS"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginStart="6dp" />
+            </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnCalcular"
@@ -195,6 +224,18 @@
                 android:textColor="#000000"
                 android:textSize="14sp"
                 android:textStyle="bold"
+                android:layout_marginBottom="28dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnAsistente"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:text="ASISTENTE IA\nAsistente virtual fiscal"
+                android:background="@drawable/btn_dorado"
+                android:textColor="#000000"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:visibility="gone"
                 android:layout_marginBottom="28dp" />
 
             <TextView
