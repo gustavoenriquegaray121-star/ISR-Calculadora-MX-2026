@@ -6,10 +6,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.FileProvider
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
@@ -83,12 +81,17 @@ class MainActivity : AppCompatActivity() {
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
         binding.btnDevolucion.setOnClickListener { abrirPremium(DevolucionActivity::class.java) }
 
+        binding.tvBarraPremium.text = PremiumManager.textoBarra()
+        binding.tvBarraPremium.setOnClickListener {
+            if (!PremiumManager.esPremium(this)) PremiumManager.mostrarInvitacion(this)
+        }
+
         binding.btnExportarPDF.setOnClickListener {
             if (!PremiumManager.esPremium(this)) {
                 PremiumManager.mostrarInvitacion(this)
-            } else if (SesionCalculos.sueldo != null || SesionCalculos.resico != null ||
-                SesionCalculos.prestaciones != null) {
-                mostrarDialogPDF()
+            } else if (SesionCalculos.hayAlgo()) {
+                guardarPortada()
+                ExportarPDF.preguntar(this, null)
             } else {
                 Toast.makeText(this, "Primero haz un cálculo para incluirlo en el reporte", Toast.LENGTH_LONG).show()
             }
@@ -155,21 +158,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarDialogPDF() {
-        val dialog = android.app.Dialog(this)
-        dialog.setContentView(R.layout.dialog_premium)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        val btnShare = dialog.findViewById<Button>(R.id.btn_share_pdf)
-        val btnSave = dialog.findViewById<Button>(R.id.btn_save_pdf)
-        btnShare.setOnClickListener {
-            generarReporte(true)
-            dialog.dismiss()
-        }
-        btnSave.setOnClickListener {
-            generarReporte(false)
-            dialog.dismiss()
-        }
-        dialog.show()
+    private fun guardarPortada() {
+        SesionCalculos.titular = binding.etNombre.text.toString().trim()
+        SesionCalculos.despacho = binding.etDespacho.text.toString().trim()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        guardarPortada()
     }
 
     private fun calcularISR() {
@@ -212,7 +208,7 @@ class MainActivity : AppCompatActivity() {
             IMSS (2.375%): ${String.format("%,.2f", imss)} MXN
             Deducciones: ${String.format("%,.2f", deduccionesManual)} MXN
 
-            Estimación con la tarifa mensual ISR ${MotorFiscal.ACTUAL.anio}
+            Estimación con la tarifa mensual de ISR vigente
         """.trimIndent()
 
         binding.tvEmote.textSize = 16f
@@ -294,31 +290,5 @@ class MainActivity : AppCompatActivity() {
         binding.chartGrafica.legend.textSize = 12f
         binding.chartGrafica.setExtraOffsets(24f, 24f, 24f, 24f)
         binding.chartGrafica.invalidate()
-    }
-
-    private fun generarReporte(compartir: Boolean) {
-        try {
-            val titular = binding.etNombre.text.toString().trim()
-            val despacho = binding.etDespacho.text.toString().trim()
-            val archivo = ReportePDF(this, titular, despacho).generar()
-            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", archivo)
-            if (compartir) {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "application/pdf"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                startActivity(Intent.createChooser(intent, "Compartir reporte fiscal"))
-            } else {
-                val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/pdf")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                startActivity(intent)
-                Toast.makeText(this, "Reporte PDF guardado", Toast.LENGTH_LONG).show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, "No se pudo generar el PDF: ${e.message}", Toast.LENGTH_LONG).show()
-        }
     }
 }
