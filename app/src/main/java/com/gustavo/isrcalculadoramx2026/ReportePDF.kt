@@ -109,7 +109,7 @@ class ReportePDF(
         p.color = Color.WHITE
         p.textSize = 11f
         p.isFakeBoldText = false
-        canvas.drawText("ISR Calculadora MX  •  Ejercicio fiscal " + MotorFiscal.ACTUAL.anio, 126f, 66f, p)
+        canvas.drawText("ISR Calculadora MX  •  Cálculo de impuestos en minutos", 126f, 66f, p)
         canvas.drawText("Fecha de generación: " + fecha, 126f, 82f, p)
         var yy = 98f
         if (titular.isNotBlank()) {
@@ -153,7 +153,7 @@ class ReportePDF(
             margen, 817f, p
         )
         canvas.drawText(
-            "ISR Calculadora MX  •  Ejercicio fiscal " + MotorFiscal.ACTUAL.anio + "  •  Página " + numero,
+            "ISR Calculadora MX  •  Página " + numero,
             margen, 831f, p
         )
     }
@@ -338,7 +338,7 @@ class ReportePDF(
         if (!r.fueraDeResico) {
             barra("RESICO", r.isr, base, Color.parseColor("#C8A000"))
         }
-        barra("Honorarios (régimen general)", d.isrHonorarios, base, Color.parseColor("#7B4FA3"))
+        barra("Honorarios (general)", d.isrHonorarios, base, Color.parseColor("#7B4FA3"))
         val menor = if (r.fueraDeResico) min(d.isrSueldo, d.isrHonorarios) else minOf(d.isrSueldo, r.isr, d.isrHonorarios)
         val nombre = when {
             !r.fueraDeResico && menor == r.isr -> "RESICO"
@@ -374,7 +374,7 @@ class ReportePDF(
         bloquePrestacion("Prima vacacional", d.prima, 15)
         destacado("NETO TOTAL A RECIBIR", mx(d.aguinaldo.neto + d.prima.neto))
         fila("ISR total estimado de ambas prestaciones", mx(d.aguinaldo.isr + d.prima.isr), true)
-        nota("UMA diaria " + c.anio + ": " + mx(c.umaDiaria) + ". Exención del aguinaldo: 30 UMA (" +
+        nota("UMA diaria vigente: " + mx(c.umaDiaria) + ". Exención del aguinaldo: 30 UMA (" +
             mx(30.0 * c.umaDiaria) + "). Exención de la prima vacacional: 15 UMA (" + mx(15.0 * c.umaDiaria) +
             "). Cada prestación se calcula por separado; la retención real puede variar según tu nómina.")
     }
@@ -414,6 +414,10 @@ class ReportePDF(
             fila("20 días por año de servicio", "No incluidos")
         }
         fila("Prima de antigüedad (12 días por año)", mx(r.primaAntiguedad))
+        val diarioPrima = if (r.aniosServicio > 0.0) r.primaAntiguedad / (12.0 * r.aniosServicio) else r.salarioDiario
+        if (r.salarioDiario - diarioPrima > 0.01) {
+            nota("Prima topada a 2 veces el salario mínimo (" + mx(diarioPrima) + " diarios).")
+        }
         fila("Total de la liquidación", mx(r.total), true)
         subtitulo("Impuesto sobre la liquidación")
         fila("Años para la exención (" + r.aniosParaExencion + " x 90 UMA)", mx(r.exento))
