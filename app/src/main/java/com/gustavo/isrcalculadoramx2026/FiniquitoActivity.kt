@@ -376,4 +376,76 @@ class FiniquitoActivity : AppCompatActivity() {
 
         val nota = TextView(this)
         nota.text = "La empresa te retiene al pagar (tasa de tu último sueldo mensual sobre la parte gravada). " +
-            "El impuesto definitivo se ajusta en tu declaración anual,
+            "El impuesto definitivo se ajusta en tu declaración anual, y la diferencia puede regresarte. " +
+            "El finiquito (aguinaldo, vacaciones) se calcula aparte en la opción RENUNCIA; suma ambos para el total."
+        nota.textSize = 12f
+        nota.setTextColor(gris)
+        nota.setPadding(0, dp(8), 0, 0)
+        panel.addView(nota)
+
+        panel.visibility = View.VISIBLE
+        btnPdf.visibility = View.VISIBLE
+    }
+
+    private fun calcularRenuncia() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+
+        val sueldo = leer(etSueldo)
+        val anios = leer(etAnios).toInt()
+        val diasAniv = leer(etDiasAniv).toInt()
+        val vacTom = leer(etVacTomadas)
+        val diasAnio = leer(etDiasAnio).toInt()
+        val diasAg = leer(etDiasAguinaldo)
+        val diasPend = leer(etDiasPend)
+
+        if (sueldo <= 0.0) {
+            Toast.makeText(this, "Ingresa un sueldo mensual bruto válido", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (diasAniv < 0 || diasAniv > 365) {
+            Toast.makeText(this, "Los días desde tu aniversario deben ser de 0 a 365", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (diasAnio <= 0 || diasAnio > 365) {
+            Toast.makeText(this, "Los días trabajados en el año deben ser de 1 a 365", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val r = MotorFiniquito.finiquito(
+            sueldo, anios, diasAniv, vacTom, diasAnio, diasAg, diasPend
+        )
+        SesionCalculos.finiquito = DatosFiniquitoPdf(sueldo, r)
+
+        panel.removeAllViews()
+
+        titulo("Sueldo pendiente")
+        fila("Días que te deben", String.format(Locale.US, "%.0f", r.diasSueldoPendiente))
+        fila("Importe", mx(r.sueldoPendiente), true)
+
+        titulo("Vacaciones proporcionales")
+        fila("Días que te corresponden al año", String.format(Locale.US, "%.0f", r.diasVacacionesCorresponden))
+        fila("Días proporcionales a pagar", String.format(Locale.US, "%.2f", r.diasVacacionesPagar))
+        fila("Importe", mx(r.vacaciones), true)
+
+        titulo("Prima vacacional (25%)")
+        fila("Monto bruto", mx(r.primaVacacional.monto))
+        fila("Parte exenta (15 UMA)", mx(r.primaVacacional.exento))
+        fila("Parte gravada", mx(r.primaVacacional.gravado))
+        fila("ISR estimado", mx(r.primaVacacional.isr), true)
+
+        titulo("Aguinaldo proporcional")
+        fila("Monto bruto", mx(r.aguinaldo.monto))
+        fila("Parte exenta (30 UMA)", mx(r.aguinaldo.exento))
+        fila("Parte gravada", mx(r.aguinaldo.gravado))
+        fila("ISR estimado", mx(r.aguinaldo.isr), true)
+
+        titulo("TOTAL DEL FINIQUITO")
+        fila("Total bruto", mx(r.totalBruto), true)
+        fila("ISR total estimado", mx(r.isrTotal), true)
+        fila("Neto a recibir", mx(r.neto), true)
+
+        panel.visibility = View.VISIBLE
+        btnPdf.visibility = View.VISIBLE
+    }
+}
