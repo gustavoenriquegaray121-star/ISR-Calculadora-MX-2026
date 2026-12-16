@@ -13,8 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.MobileAds
 import com.gustavo.isrcalculadoramx2026.databinding.ActivityMainBinding
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -31,7 +29,6 @@ data class ISRDetalle(
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private var anunciosCargados = false
     private var ultimoISR = 0.0
     private var ultimoIMSS = 0.0
     private var ultimoNeto = 0.0
@@ -57,8 +54,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        MobileAds.initialize(this) {}
 
         binding.tvEmote.alpha = 0f
         binding.tvResultado.text = ""
@@ -143,16 +138,15 @@ class MainActivity : AppCompatActivity() {
         binding.tvPremiumActivo.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etNombre.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etDespacho.visibility = if (premium) View.VISIBLE else View.GONE
-        if (premium) {
-            binding.adView.visibility = View.GONE
-        } else {
-            binding.adView.visibility = View.VISIBLE
-            if (!anunciosCargados) {
-                binding.adView.loadAd(AdRequest.Builder().build())
-                anunciosCargados = true
-            }
+        if (!premium) {
             binding.chartGrafica.visibility = View.GONE
         }
+        val candado = if (premium) "" else "\uD83D\uDD12  "
+        binding.btnResico.text = candado + "RESICO Y COMPARATIVO"
+        binding.btnAguinaldo.text = candado + "AGUINALDO Y PRIMA"
+        binding.btnFiniquito.text = candado + "FINIQUITO Y LIQUIDACIÓN"
+        binding.btnDevolucion.text = candado + "DEVOLUCIÓN ANUAL"
+        binding.btnExportarPDF.text = candado + "EXPORTAR PDF COMPLETO"
     }
 
     private fun cerrarTeclado() {
