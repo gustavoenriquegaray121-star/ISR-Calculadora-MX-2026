@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
         binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
+        binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
 
         binding.btnExportarPDF.setOnClickListener {
             if (!PremiumManager.esPremium(this)) {
