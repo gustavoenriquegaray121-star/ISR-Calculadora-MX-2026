@@ -95,7 +95,7 @@ class FiniquitoActivity : AppCompatActivity() {
         t1.setTextColor(dorado)
         val t2 = TextView(this)
         tvSubtitulo = t2
-        t2.text = "Estimación ISR ${MotorFiscal.ACTUAL.anio}"
+        t2.text = "Estimación de ISR"
         t2.textSize = 14f
         t2.setTextColor(texto)
         t2.setPadding(0, dp(4), 0, 0)
@@ -147,7 +147,7 @@ class FiniquitoActivity : AppCompatActivity() {
         col.addView(grupoDespido)
         etAniosServ = campo(grupoDespido, "Años de servicio con decimales (5.5 = 5 años y 6 meses; si pasan de 6 meses, la fracción cuenta como un año más para la exención)", "")
         etDiarioInt = campo(grupoDespido, "Salario diario integrado (opcional; si lo dejas vacío se usa sueldo mensual entre 30)", "")
-        etSmg = campo(grupoDespido, "Salario mínimo diario de tu zona (general 2026: 315.04; frontera norte: 440.87)", "315.04")
+        etSmg = campo(grupoDespido, "Salario mínimo diario de tu zona (general: 315.04; frontera norte: 440.87)", "315.04")
         etOtros = campo(grupoDespido, "Otros ingresos gravados que tuviste este año, incluido el finiquito (MXN)", "0")
 
         val tv20 = TextView(this)
@@ -288,6 +288,7 @@ class FiniquitoActivity : AppCompatActivity() {
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
+        b.setPadding(dp(12), 0, 0, 0)
         b.setTextColor(texto)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
@@ -308,9 +309,9 @@ class FiniquitoActivity : AppCompatActivity() {
         pintarPildora(btnDespido, despido)
         btnCalcular.text = if (despido) "Calcular liquidación" else "Calcular finiquito"
         tvSubtitulo.text = if (despido)
-            "Despido injustificado. Estimación ISR ${MotorFiscal.ACTUAL.anio}"
+            "Despido injustificado. Estimación de ISR"
         else
-            "Renuncia voluntaria. Estimación ISR ${MotorFiscal.ACTUAL.anio}"
+            "Renuncia voluntaria. Estimación de ISR"
         panel.visibility = View.GONE
         btnPdf.visibility = View.GONE
     }
@@ -357,6 +358,16 @@ class FiniquitoActivity : AppCompatActivity() {
         fila("3 meses de salario", mx(r.tresMeses))
         if (con20Dias) fila("20 días por año de servicio", mx(r.veinteDias)) else fila("20 días por año de servicio", "No incluidos")
         fila("Prima de antigüedad (12 días por año)", mx(r.primaAntiguedad))
+        val diarioPrima = if (r.aniosServicio > 0.0) r.primaAntiguedad / (12.0 * r.aniosServicio) else r.salarioDiario
+        val notaPrima = TextView(this)
+        notaPrima.text = if (r.salarioDiario - diarioPrima > 0.01)
+            "Prima topada a 2 veces el salario mínimo (" + mx(diarioPrima) + " diarios)."
+        else
+            "Prima con tu salario diario; no rebasa el tope de 2 veces el salario mínimo."
+        notaPrima.textSize = 12f
+        notaPrima.setTextColor(gris)
+        notaPrima.setPadding(0, 0, 0, dp(4))
+        panel.addView(notaPrima)
         fila("Total de la liquidación", mx(r.total), true)
 
         titulo("Impuesto")
