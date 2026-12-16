@@ -15,6 +15,15 @@ object PremiumManager {
     private const val PREFS = "isr_premium"
     private const val CLAVE = "premium_confirmado"
 
+    /**
+     * Precio que se muestra en la barra de herramientas Premium (por ejemplo: "\$49 al mes").
+     * Vacio = no se muestra precio. Cuando exista Play Billing, aqui debe ir el precio que devuelve Google.
+     */
+    const val PRECIO_TEXTO = ""
+
+    fun textoBarra(): String =
+        if (PRECIO_TEXTO.isBlank()) "HERRAMIENTAS PREMIUM" else "HERRAMIENTAS PREMIUM  |  " + PRECIO_TEXTO
+
     fun esPremium(context: Context): Boolean {
         val depurable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (depurable) return true
