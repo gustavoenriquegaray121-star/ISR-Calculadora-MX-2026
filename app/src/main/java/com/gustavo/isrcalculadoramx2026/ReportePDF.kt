@@ -24,7 +24,8 @@ import kotlin.math.min
 class ReportePDF(
     private val ctx: Context,
     private val titular: String,
-    private val despacho: String
+    private val despacho: String,
+    private val bloques: Set<String>? = null
 ) {
 
     private val verde = Color.parseColor("#004D39")
@@ -122,17 +123,6 @@ class ReportePDF(
             p.isFakeBoldText = false
         }
 
-        // Sello Premium
-        p.color = dorado
-        canvas.drawRoundRect(RectF(445f, 20f, 560f, 46f), 13f, 13f, p)
-        p.color = Color.BLACK
-        p.textSize = 12f
-        p.isFakeBoldText = true
-        p.textAlign = Paint.Align.CENTER
-        canvas.drawText("PREMIUM", 502.5f, 38f, p)
-        p.textAlign = Paint.Align.LEFT
-        p.isFakeBoldText = false
-
         y = 160f
     }
 
@@ -163,7 +153,7 @@ class ReportePDF(
             margen, 817f, p
         )
         canvas.drawText(
-            "Tarifa mensual art. 96 LISR, ejercicio " + MotorFiscal.ACTUAL.anio + "  •  Página " + numero,
+            "ISR Calculadora MX  •  Ejercicio fiscal " + MotorFiscal.ACTUAL.anio + "  •  Página " + numero,
             margen, 831f, p
         )
     }
@@ -389,25 +379,113 @@ class ReportePDF(
             "). Cada prestación se calcula por separado; la retención real puede variar según tu nómina.")
     }
 
+    private fun bloqueFiniquito(d: DatosFiniquitoPdf) {
+        val r = d.resultado
+        seccion("Finiquito por renuncia voluntaria")
+        fila("Sueldo mensual bruto", mx(d.sueldoMensual))
+        subtitulo("Sueldo pendiente y vacaciones")
+        fila("Días de sueldo pendientes", String.format(Locale.US, "%.0f", r.diasSueldoPendiente))
+        fila("Importe de sueldo pendiente", mx(r.sueldoPendiente))
+        fila("Días de vacaciones que te corresponden al año", String.format(Locale.US, "%.0f", r.diasVacacionesCorresponden))
+        fila("Días de vacaciones proporcionales a pagar", String.format(Locale.US, "%.2f", r.diasVacacionesPagar))
+        fila("Importe de vacaciones", mx(r.vacaciones))
+        fila("ISR de sueldo pendiente y vacaciones", mx(r.isrOrdinario), true)
+        bloquePrestacion("Prima vacacional", r.primaVacacional, 15)
+        bloquePrestacion("Aguinaldo proporcional", r.aguinaldo, 30)
+        destacado("NETO DEL FINIQUITO", mx(r.neto))
+        fila("Total bruto del finiquito", mx(r.totalBruto))
+        fila("ISR total estimado", mx(r.isrTotal), true)
+        nota("Estimación para renuncia voluntaria. Sueldo pendiente y vacaciones se gravan como ingreso ordinario; " +
+            "aguinaldo y prima vacacional con sus exenciones de ley. No considera subsidio al empleo ni pagos " +
+            "adicionales de tu contrato.")
+    }
+
+    private fun bloqueLiquidacion(d: DatosLiquidacionPdf) {
+        val r = d.resultado
+        seccion("Liquidación por despido injustificado")
+        fila("Sueldo mensual bruto", mx(d.sueldoMensual))
+        fila("Años de servicio", String.format(Locale.US, "%.2f", r.aniosServicio))
+        fila("Salario diario usado", mx(r.salarioDiario))
+        subtitulo("Indemnización")
+        fila("3 meses de salario", mx(r.tresMeses))
+        if (d.con20Dias) {
+            fila("20 días por año de servicio", mx(r.veinteDias))
+        } else {
+            fila("20 días por año de servicio", "No incluidos")
+        }
+        fila("Prima de antigüedad (12 días por año)", mx(r.primaAntiguedad))
+        fila("Total de la liquidación", mx(r.total), true)
+        subtitulo("Impuesto sobre la liquidación")
+        fila("Años para la exención (" + r.aniosParaExencion + " x 90 UMA)", mx(r.exento))
+        fila("Parte gravada", mx(r.gravado))
+        fila("Retención al momento del pago", mx(r.retencionAlPagar))
+        fila("ISR anual estimado (art. 95 LISR)", mx(r.isrAnualEstimado), true)
+        destacado("NETO ESTIMADO DE LA LIQUIDACIÓN", mx(r.neto))
+        barra("Exento", r.exento, r.total, Color.parseColor("#007A3D"))
+        barra("Gravado", r.gravado, r.total, Color.parseColor("#C8A000"))
+        barra("ISR anual estimado", r.isrAnualEstimado, r.total, Color.parseColor("#E07000"))
+        nota("Otros ingresos gravados del año considerados: " + mx(d.otrosIngresos) + ". La empresa retiene al pagar con la " +
+            "tasa de tu último sueldo mensual; el impuesto definitivo se ajusta en la declaración anual. " +
+            "Fracciones de más de seis meses cuentan como un año completo para la exención.")
+    }
+
+    private fun bloqueDevolucion(d: DatosDevolucionPdf) {
+        val r = d.resultado
+        seccion("Devolución anual estimada")
+        fila("Ingresos totales del año (con exentos)", mx(r.ingresosTotales))
+        fila("Tope global de deducciones personales", mx(r.topeGlobal))
+        subtitulo("Deducciones")
+        fila("Capturadas con tope global", mx(r.sujetasCapturadas))
+        fila("Aplicadas con tope global", mx(r.sujetasAplicadas))
+        fila("Aportaciones voluntarias de retiro", mx(r.retiroAplicado))
+        fila("Gastos por discapacidad", mx(r.discapacidadAplicada))
+        fila("Colegiaturas", mx(r.colegiaturasAplicadas))
+        fila("Total de deducciones", mx(r.totalDeducciones), true)
+        subtitulo("Impuesto del año")
+        fila("Base gravable", mx(r.baseGravable))
+        fila("ISR anual calculado", mx(r.isrAnual))
+        fila("ISR retenido durante el año", mx(r.isrRetenido))
+        if (r.saldo >= 0.0) {
+            destacado("SALDO A FAVOR ESTIMADO", mx(r.saldo))
+        } else {
+            destacado("IMPUESTO A PAGAR ESTIMADO", mx(-r.saldo))
+        }
+        if (r.deduccionNoAprovechada > 0.0) {
+            nota("Capturaste " + mx(r.deduccionNoAprovechada) + " que no se pueden aprovechar por los topes de ley.")
+        }
+        nota("Estimación para personas con ingresos por sueldos, con la tarifa anual del art. 152 LISR y los límites " +
+            "del art. 151. No considera el subsidio para el empleo ni requisitos de forma de pago. " +
+            "El resultado real lo determina el SAT al presentar la declaración.")
+    }
+
     // ---------- Salida ----------
+
+    private fun incluye(clave: String): Boolean = bloques == null || bloques.contains(clave)
 
     fun generar(): File {
         nuevaPagina()
         val s = SesionCalculos
-        s.sueldo?.let { bloqueSueldo(it) }
-        s.resico?.let { bloqueResico(it) }
-        s.prestaciones?.let { bloquePrestaciones(it) }
+        if (incluye("sueldo")) s.sueldo?.let { bloqueSueldo(it) }
+        if (incluye("resico")) s.resico?.let { bloqueResico(it) }
+        if (incluye("prestaciones")) s.prestaciones?.let { bloquePrestaciones(it) }
+        if (incluye("finiquito")) s.finiquito?.let { bloqueFiniquito(it) }
+        if (incluye("liquidacion")) s.liquidacion?.let { bloqueLiquidacion(it) }
+        if (incluye("devolucion")) s.devolucion?.let { bloqueDevolucion(it) }
 
-        if (s.sueldo == null || s.resico == null || s.prestaciones == null) {
+        if (bloques == null) {
             asegurar(40f)
-            nota("Este reporte incluye los cálculos que hiciste en esta sesión. Para agregar los demás bloques " +
-                "(sueldo, RESICO o aguinaldo y prima), calcúlalos en su pantalla y exporta de nuevo.")
+            nota("Este reporte incluye los cálculos que hiciste en esta sesión. Para agregar otros, " +
+                "calcúlalos en su pantalla y exporta de nuevo.")
         }
         cerrarPagina()
 
         val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
         val limpio = titular.trim().replace(Regex("[^A-Za-z0-9]+"), "_").trim('_')
-        val nombre = if (limpio.isNotEmpty()) "Reporte_Fiscal_" + limpio + ".pdf" else "Reporte_Fiscal.pdf"
+        val sufijo = if (bloques != null && bloques.size == 1) "_" + bloques.first() else ""
+        val nombre = if (limpio.isNotEmpty())
+            "Reporte_Fiscal" + sufijo + "_" + limpio + ".pdf"
+        else
+            "Reporte_Fiscal" + sufijo + ".pdf"
         val archivo = File(dir, nombre)
         FileOutputStream(archivo).use { doc.writeTo(it) }
         doc.close()
