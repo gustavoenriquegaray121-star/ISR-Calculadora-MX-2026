@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/fondo_marmol">
+    android:background="@drawable/fondo_verde">
 
     <ImageView
         android:layout_width="320dp"
@@ -261,17 +261,18 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="HERRAMIENTAS PREMIUM"
-                    android:textColor="#FFD700"
-                    android:textSize="19sp"
+                    android:fontFamily="serif"
+                    android:textColor="#0B3D30"
+                    android:textSize="20sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.06"
+                    android:letterSpacing="0.05"
                     android:gravity="center" />
 
                 <View
                     android:layout_width="64dp"
                     android:layout_height="2dp"
                     android:layout_gravity="center_horizontal"
-                    android:background="#D4AF37"
+                    android:background="#B8962E"
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="10dp" />
 
@@ -279,7 +280,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Cálculos listos para entregar a tu cliente"
-                    android:textColor="#E6CF86"
+                    android:fontFamily="serif"
+                    android:textColor="#6B5A1E"
                     android:textSize="15sp"
                     android:textStyle="italic"
                     android:gravity="center" />
@@ -289,8 +291,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text=""
+                    android:fontFamily="serif"
                     android:textColor="#FFD700"
-                    android:textSize="20sp"
+                    android:textSize="21sp"
                     android:textStyle="bold"
                     android:gravity="center"
                     android:padding="14dp"
@@ -301,10 +304,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="VER PREMIUM"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_dorado"
                     android:textColor="#000000"
                     android:textStyle="bold"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:layout_marginTop="10dp" />
 
                 <TextView
@@ -312,7 +316,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Premium activo"
-                    android:textColor="#7CFC9A"
+                    android:fontFamily="serif"
+                    android:textColor="#1B7A4B"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:gravity="center"
@@ -331,13 +336,14 @@
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1"
-                        android:background="#66D4AF37" />
+                        android:background="#99B8962E" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="INCLUYE"
-                        android:textColor="#D4AF37"
+                        android:fontFamily="serif"
+                        android:textColor="#8A6D12"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.15"
@@ -348,7 +354,7 @@
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1"
-                        android:background="#66D4AF37" />
+                        android:background="#99B8962E" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -356,6 +362,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:text="RESICO Y COMPARATIVO"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_herramienta"
                     android:textColor="#FFD700"
                     android:textStyle="bold"
@@ -367,6 +374,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:text="AGUINALDO Y PRIMA"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_herramienta"
                     android:textColor="#FFD700"
                     android:textStyle="bold"
@@ -378,6 +386,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:text="FINIQUITO Y LIQUIDACIÓN"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_herramienta"
                     android:textColor="#FFD700"
                     android:textStyle="bold"
@@ -389,6 +398,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:text="DEVOLUCIÓN ANUAL"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_herramienta"
                     android:textColor="#FFD700"
                     android:textStyle="bold"
@@ -400,6 +410,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="EXPORTAR PDF COMPLETO"
+                    android:fontFamily="serif"
                     android:background="@drawable/btn_herramienta"
                     android:textColor="#FFD700"
                     android:textSize="14sp"
