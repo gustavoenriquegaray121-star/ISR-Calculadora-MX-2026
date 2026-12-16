@@ -1,31 +1,8 @@
-# 📊 ISR Calculadora MX 2027
-### La calculadora de impuestos más completa para trabajadores mexicanos
+# ISR Calculadora MX
 
-[
+Calcula impuestos de forma **rápida, clara y profesional**, con las tablas del SAT vigentes.
 
-![Android](https://img.shields.io/badge/Android-24%2B-green)
-
-](https://android.com)
-[
-
-![Kotlin](https://img.shields.io/badge/Kotlin-1.9-purple)
-
-](https://kotlinlang.org)
-[
-
-![SAT 2026](https://img.shields.io/badge/Tablas%20SAT-2026-blue)
-
-](https://sat.gob.mx)
-
----
-
-# ISR 2027 Calculadora Fiscal
-
-Calcula impuestos de forma **rápida, clara y profesional**, con las tablas oficiales del SAT.
-
-**ISR 2027** te ayuda a obtener resultados confiables en minutos, ya sea que necesites un cálculo sencillo o un **reporte completo para entregar a un cliente**.
-
-**Sin complicaciones. Sin errores. Sin sorpresas.**
+Obtén resultados en minutos, ya sea que necesites un cálculo sencillo o un **reporte completo en PDF para entregar a un cliente**.
 
 ---
 
@@ -35,13 +12,12 @@ Calcula impuestos de forma **rápida, clara y profesional**, con las tablas ofic
 - **Freelancers y personas físicas**
 - **Dueños de negocio**
 - **Abogados laboralistas**
-- **Abogados de lo familiar**
 
 ---
 
 ## Qué puedes calcular
 
-- **ISR mensual** con tablas SAT 2026 oficiales (11 tramos)
+- **ISR mensual** con la tarifa del art. 96 LISR (11 tramos)
 - **Subsidio al empleo** automático
 - **Cuota IMSS obrera** (2.375%) opcional, con o sin IMSS
 - **Deducciones manuales** personalizadas
@@ -49,20 +25,21 @@ Calcula impuestos de forma **rápida, clara y profesional**, con las tablas ofic
 - **RESICO y comparativo de regímenes**: RESICO vs sueldo y honorarios
 - **Aguinaldo y prima vacacional** con su parte exenta en UMA
 - **Finiquito por renuncia**
-- **Liquidación por despido**: indemnización y prima de antigüedad
+- **Liquidación por despido**: indemnización, 20 días por año (opcional) y prima de antigüedad
 - **Estimación de devolución anual** con topes de deducciones
 - **Gráfica visual** ISR vs IMSS vs Neto
-- **Tips fiscales** del SAT
+- **Tips fiscales**
 
 ---
 
-## Versión Premium
+## Premium
 
-- **Reporte PDF profesional** listo para enviar
+- **Reporte PDF profesional** de cada herramienta o completo, listo para enviar
 - Incluye **nombre del titular y del despacho**
 - **Desglose claro con gráficas**
 - Ideal para **compartir por WhatsApp** durante una llamada con tu cliente
 - **Sin anuncios**
+- Próximamente: **asistente virtual fiscal**
 
 ---
 
@@ -70,38 +47,11 @@ Calcula impuestos de forma **rápida, clara y profesional**, con las tablas ofic
 
 | Plan | Precio | Beneficios |
 |------|--------|------------|
-| **Gratuito** | $0 | Cálculo ISR completo y desglose de IVA |
-| **Premium** | $699/año | Herramientas completas, PDF con gráficas y sin anuncios |
-| **Súper Premium** | $899/año | Todo lo Premium, nombre de despacho en PDF y asesor virtual fiscal |
+| **Gratuito** | $0 | Cálculo de ISR e IMSS y desglose de IVA |
+| **Premium** | $139 al mes o $1,499 al año | RESICO, aguinaldo y prima, finiquito y liquidación, devolución anual, PDF con gráficas y sin anuncios |
 
 ---
 
 ## Aviso importante
 
-Los cálculos son **estimaciones con fines informativos** y **no sustituyen la asesoría de un contador o abogado**. Siempre verifica con las disposiciones vigentes del SAT.
-
-**Actualizada para el ejercicio fiscal 2026 / 2027.**
-
----
-
-## 🛠️ Tecnologías
-
-- **Kotlin** — Lenguaje principal
-- **Android SDK 24+** — Compatibilidad amplia
-- **MPAndroidChart** — Gráficas profesionales
-- **Google AdMob** — Monetización
-- **ViewBinding** — UI moderna
-- **PdfDocument API** — Generación de reportes
-
----
-
-## 📱 Capturas
-
-*Próximamente en Play Store*
-
----
-
-## 🚀 Instalación
-
-```bash
-git clone https://github.com/gustavoenriquegaray121-star/ISR-Calculadora-MX-2026
+Los cálculos son **estimaciones con fines informativos** y **no sustituyen la asesoría de un contador o abogado**. Verifica siempre con las disposiciones vigentes del SAT.
