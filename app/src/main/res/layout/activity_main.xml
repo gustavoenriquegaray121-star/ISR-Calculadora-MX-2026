@@ -284,7 +284,7 @@
                 android:id="@+id/btnFiniquito"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="FINIQUITO  |  PREMIUM"
+                android:text="FINIQUITO Y LIQUIDACIÓN  |  PREMIUM"
                 android:background="@drawable/btn_herramienta"
                 android:textColor="#FFD700"
                 android:textStyle="bold"
@@ -326,7 +326,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Sin anuncios\nRESICO y comparativo de regímenes\nAguinaldo y prima vacacional\nGráfica y reporte en PDF con tu nombre o despacho\nNuevas herramientas fiscales incluidas"
+                        android:text="Sin anuncios\nRESICO y comparativo de regímenes\nAguinaldo y prima vacacional\nFiniquito y liquidación\nDevolución anual estimada\nGráfica y reporte en PDF con tu nombre o despacho\nNuevas herramientas fiscales incluidas"
                         android:textColor="#EEEEEE"
                         android:textSize="14sp"
                         android:layout_marginBottom="12dp" />
