@@ -216,17 +216,6 @@
                 android:layout_marginBottom="24dp" />
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnExportarPDF"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="EXPORTAR PDF  |  PREMIUM"
-                android:background="@drawable/btn_dorado"
-                android:textColor="#000000"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="28dp" />
-
-            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnAsistente"
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
@@ -258,11 +247,25 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="10dp" />
 
+            <TextView
+                android:id="@+id/tvBarraPremium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="HERRAMIENTAS PREMIUM"
+                android:background="@drawable/btn_dorado"
+                android:textColor="#000000"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:padding="14dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="14dp" />
+
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnResico"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="RESICO Y COMPARATIVO  |  PREMIUM"
+                android:text="RESICO Y COMPARATIVO"
                 android:background="@drawable/btn_herramienta"
                 android:textColor="#FFD700"
                 android:textStyle="bold"
@@ -273,7 +276,7 @@
                 android:id="@+id/btnAguinaldo"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="AGUINALDO Y PRIMA  |  PREMIUM"
+                android:text="AGUINALDO Y PRIMA"
                 android:background="@drawable/btn_herramienta"
                 android:textColor="#FFD700"
                 android:textStyle="bold"
@@ -284,7 +287,7 @@
                 android:id="@+id/btnFiniquito"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="FINIQUITO Y LIQUIDACIÓN  |  PREMIUM"
+                android:text="FINIQUITO Y LIQUIDACIÓN"
                 android:background="@drawable/btn_herramienta"
                 android:textColor="#FFD700"
                 android:textStyle="bold"
@@ -295,11 +298,23 @@
                 android:id="@+id/btnDevolucion"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="DEVOLUCIÓN ANUAL  |  PREMIUM"
+                android:text="DEVOLUCIÓN ANUAL"
                 android:background="@drawable/btn_herramienta"
                 android:textColor="#FFD700"
                 android:textStyle="bold"
                 android:textSize="15sp"
+                android:layout_marginBottom="0dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnExportarPDF"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="EXPORTAR PDF COMPLETO"
+                android:background="@drawable/btn_dorado"
+                android:textColor="#000000"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginTop="14dp"
                 android:layout_marginBottom="28dp" />
 
             <androidx.cardview.widget.CardView
