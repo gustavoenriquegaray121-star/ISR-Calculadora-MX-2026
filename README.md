@@ -38,8 +38,7 @@ Obtén resultados en minutos, ya sea que necesites un cálculo sencillo o un **r
 - Incluye **nombre del titular y del despacho**
 - **Desglose claro con gráficas**
 - Ideal para **compartir por WhatsApp** durante una llamada con tu cliente
-- **Sin anuncios**
-- Próximamente: **asistente virtual fiscal**
+- Próximamente: **asistente fiscal y laboral**
 
 ---
 
@@ -47,8 +46,8 @@ Obtén resultados en minutos, ya sea que necesites un cálculo sencillo o un **r
 
 | Plan | Precio | Beneficios |
 |------|--------|------------|
-| **Gratuito** | $0 | Cálculo de ISR e IMSS y desglose de IVA |
-| **Premium** | $139 al mes o $1,499 al año | RESICO, aguinaldo y prima, finiquito y liquidación, devolución anual, PDF con gráficas y sin anuncios |
+| **Gratuito** | $0 | Cálculo de ISR e IMSS y desglose de IVA, sin anuncios |
+| **Premium** | $139 al mes o $1,499 al año | RESICO, aguinaldo y prima, finiquito y liquidación, devolución anual y reportes PDF con gráficas |
 
 ---
 
