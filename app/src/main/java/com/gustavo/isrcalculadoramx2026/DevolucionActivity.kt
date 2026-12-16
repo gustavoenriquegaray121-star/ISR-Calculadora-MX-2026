@@ -28,6 +28,7 @@ class DevolucionActivity : AppCompatActivity() {
 
     private val campos = LinkedHashMap<String, EditText>()
     private lateinit var panel: LinearLayout
+    private lateinit var btnPdf: AppCompatButton
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -126,6 +127,9 @@ class DevolucionActivity : AppCompatActivity() {
         panel.layoutParams = pp
         panel.visibility = View.GONE
         col.addView(panel)
+
+        btnPdf = ExportarPDF.crearBoton(this) { ExportarPDF.DEVOLUCION }
+        col.addView(btnPdf)
 
         val volver = AppCompatButton(this)
         volver.text = "Volver"
@@ -236,6 +240,7 @@ class DevolucionActivity : AppCompatActivity() {
             v("c1"), v("c2"), v("c3"), v("c4"), v("c5")
         )
         val r = MotorDevolucion.calcular(d)
+        SesionCalculos.devolucion = DatosDevolucionPdf(r)
 
         panel.removeAllViews()
 
@@ -272,5 +277,6 @@ class DevolucionActivity : AppCompatActivity() {
         panel.addView(grande)
 
         panel.visibility = View.VISIBLE
+        btnPdf.visibility = View.VISIBLE
     }
 }
