@@ -40,13 +40,14 @@ object MotorLiquidacion {
         salarioDiarioIntegrado: Double,
         salarioMinimoDiario: Double,
         otrosIngresosAnuales: Double,
+        incluirVeinteDias: Boolean = true,
         c: ConstantesFiscales = MotorFiscal.ACTUAL
     ): ResultadoLiquidacion {
         val anios = max(0.0, aniosServicio)
         val diario = if (salarioDiarioIntegrado > 0.0) salarioDiarioIntegrado else sueldoMensual / 30.0
 
         val tresMeses = r(diario * 90.0)
-        val veinteDias = r(diario * 20.0 * anios)
+        val veinteDias = if (incluirVeinteDias) r(diario * 20.0 * anios) else 0.0
         val topeDiarioPrima = 2.0 * salarioMinimoDiario
         val diarioPrima = if (salarioMinimoDiario > 0.0) min(diario, topeDiarioPrima) else diario
         val prima = r(diarioPrima * 12.0 * anios)
