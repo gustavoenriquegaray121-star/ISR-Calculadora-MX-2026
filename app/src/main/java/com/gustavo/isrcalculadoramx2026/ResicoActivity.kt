@@ -33,6 +33,7 @@ class ResicoActivity : AppCompatActivity() {
     private lateinit var etPersonasMorales: EditText
     private lateinit var etGastos: EditText
     private lateinit var panel: LinearLayout
+    private lateinit var btnPdf: AppCompatButton
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -105,6 +106,9 @@ class ResicoActivity : AppCompatActivity() {
         panel.layoutParams = pp
         panel.visibility = View.GONE
         col.addView(panel)
+
+        btnPdf = ExportarPDF.crearBoton(this) { ExportarPDF.RESICO }
+        col.addView(btnPdf)
 
         val volver = AppCompatButton(this)
         volver.text = "Volver"
@@ -277,5 +281,6 @@ class ResicoActivity : AppCompatActivity() {
         SesionCalculos.resico = DatosResico(r, ingresos, moral, gastos, isrSueldo, isrHonorarios)
 
         panel.visibility = View.VISIBLE
+        btnPdf.visibility = View.VISIBLE
     }
 }
