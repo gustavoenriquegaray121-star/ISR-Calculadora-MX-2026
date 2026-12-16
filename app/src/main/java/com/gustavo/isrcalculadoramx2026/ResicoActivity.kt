@@ -182,6 +182,7 @@ class ResicoActivity : AppCompatActivity() {
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
+        b.setPadding(dp(12), 0, 0, 0)
         b.setTextColor(texto)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
