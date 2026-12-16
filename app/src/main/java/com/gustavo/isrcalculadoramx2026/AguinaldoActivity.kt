@@ -71,7 +71,7 @@ class AguinaldoActivity : AppCompatActivity() {
         t1.setTypeface(null, Typeface.BOLD)
         t1.setTextColor(dorado)
         val t2 = TextView(this)
-        t2.text = "Estimación de ISR con la tarifa mensual " + MotorFiscal.ACTUAL.anio
+        t2.text = "Estimación de ISR con la tarifa mensual vigente"
         t2.textSize = 13f
         t2.setTextColor(Color.WHITE)
         t2.setPadding(0, dp(4), 0, 0)
@@ -182,6 +182,7 @@ class AguinaldoActivity : AppCompatActivity() {
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
+        b.setPadding(dp(12), 0, 0, 0)
         b.setTextColor(texto)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
