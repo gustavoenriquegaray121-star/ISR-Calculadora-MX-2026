@@ -278,9 +278,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Finiquito y liquidación, devolución anual, RESICO, aguinaldo, reportes en PDF y sin anuncios."
-                    android:textColor="#F5F5F5"
-                    android:textSize="14sp"
+                    android:text="Cálculos listos para entregar a tu cliente"
+                    android:textColor="#E6CF86"
+                    android:textSize="15sp"
+                    android:textStyle="italic"
                     android:gravity="center" />
 
                 <TextView
@@ -318,16 +319,37 @@
                     android:layout_marginTop="10dp"
                     android:visibility="gone" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="INCLUYE"
-                    android:textColor="#D4AF37"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.1"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="10dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="14dp">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#66D4AF37" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="INCLUYE"
+                        android:textColor="#D4AF37"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.15"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#66D4AF37" />
+                </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnResico"
@@ -378,18 +400,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="EXPORTAR PDF COMPLETO"
-                    android:background="@drawable/btn_dorado"
-                    android:textColor="#000000"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-            <com.google.android.gms.ads.AdView
-                android:id="@+id/adView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:adSize="BANNER"
-                app:adUnitId="ca-app-pub-3940256099942544/6300978111" />
 
         </LinearLayout>
     </ScrollView>
