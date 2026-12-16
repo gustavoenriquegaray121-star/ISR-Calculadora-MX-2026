@@ -44,6 +44,10 @@ class FiniquitoActivity : AppCompatActivity() {
     private lateinit var tvSubtitulo: TextView
     private lateinit var btnCalcular: AppCompatButton
     private var modoDespido = false
+    private var con20Dias = true
+    private lateinit var btn20Con: AppCompatButton
+    private lateinit var btn20Sin: AppCompatButton
+    private lateinit var btnPdf: AppCompatButton
     private lateinit var panel: LinearLayout
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -141,10 +145,41 @@ class FiniquitoActivity : AppCompatActivity() {
         grupoDespido = LinearLayout(this)
         grupoDespido.orientation = LinearLayout.VERTICAL
         col.addView(grupoDespido)
-        etAniosServ = campo(grupoDespido, "Años de servicio (puedes usar decimales, por ejemplo 5.5)", "")
+        etAniosServ = campo(grupoDespido, "Años de servicio con decimales (5.5 = 5 años y 6 meses; si pasan de 6 meses, la fracción cuenta como un año más para la exención)", "")
         etDiarioInt = campo(grupoDespido, "Salario diario integrado (opcional; si lo dejas vacío se usa sueldo mensual entre 30)", "")
         etSmg = campo(grupoDespido, "Salario mínimo diario de tu zona (general 2026: 315.04; frontera norte: 440.87)", "315.04")
         etOtros = campo(grupoDespido, "Otros ingresos gravados que tuviste este año, incluido el finiquito (MXN)", "0")
+
+        val tv20 = TextView(this)
+        tv20.text = "20 días por año de servicio (aplican cuando el patrón no te reinstala y tu contrato es por tiempo indeterminado)"
+        tv20.textSize = 14f
+        tv20.setTextColor(texto)
+        tv20.setPadding(dp(2), dp(16), 0, dp(6))
+        grupoDespido.addView(tv20)
+        val fila20 = LinearLayout(this)
+        fila20.orientation = LinearLayout.HORIZONTAL
+        btn20Con = AppCompatButton(this)
+        btn20Con.text = "CON 20 DÍAS"
+        btn20Con.isAllCaps = false
+        btn20Con.textSize = 15f
+        btn20Con.setTypeface(null, Typeface.BOLD)
+        val q1 = LinearLayout.LayoutParams(0, dp(52), 1f)
+        q1.marginEnd = dp(6)
+        btn20Con.layoutParams = q1
+        btn20Con.setOnClickListener { con20Dias = true; pintar20() }
+        btn20Sin = AppCompatButton(this)
+        btn20Sin.text = "SIN 20 DÍAS"
+        btn20Sin.isAllCaps = false
+        btn20Sin.textSize = 15f
+        btn20Sin.setTypeface(null, Typeface.BOLD)
+        val q2 = LinearLayout.LayoutParams(0, dp(52), 1f)
+        q2.marginStart = dp(6)
+        btn20Sin.layoutParams = q2
+        btn20Sin.setOnClickListener { con20Dias = false; pintar20() }
+        fila20.addView(btn20Con)
+        fila20.addView(btn20Sin)
+        grupoDespido.addView(fila20)
+        pintar20()
 
         val btn = AppCompatButton(this)
         btnCalcular = btn
@@ -170,6 +205,11 @@ class FiniquitoActivity : AppCompatActivity() {
         panel.visibility = View.GONE
         col.addView(panel)
 
+        btnPdf = ExportarPDF.crearBoton(this) {
+            if (modoDespido) ExportarPDF.LIQUIDACION else ExportarPDF.FINIQUITO
+        }
+        col.addView(btnPdf)
+
         val volver = AppCompatButton(this)
         volver.text = "Volver"
         volver.isAllCaps = false
@@ -184,7 +224,7 @@ class FiniquitoActivity : AppCompatActivity() {
 
         val aviso = TextView(this)
         aviso.text = "Cálculo estimado con fines informativos. Renuncia: sueldo pendiente y vacaciones se gravan como " +
-            "ingreso ordinario; aguinaldo y prima vacacional con sus exenciones de ley. Despido: 3 meses, 20 días por año " +
+            "ingreso ordinario; aguinaldo y prima vacacional con sus exenciones de ley. Despido: 3 meses, 20 días por año (opcional) " +
             "y prima de antigüedad, con exención de 90 UMA por año de servicio y el método del art. 95 LISR. " +
             "No considera subsidio al empleo, convenios ni pagos extra de tu contrato. " +
             "No sustituye la asesoría de un contador o abogado laboral."
@@ -255,6 +295,11 @@ class FiniquitoActivity : AppCompatActivity() {
         panel.addView(f)
     }
 
+    private fun pintar20() {
+        pintarPildora(btn20Con, con20Dias)
+        pintarPildora(btn20Sin, !con20Dias)
+    }
+
     private fun cambiarModo(despido: Boolean) {
         modoDespido = despido
         grupoRenuncia.visibility = if (despido) View.GONE else View.VISIBLE
@@ -267,6 +312,7 @@ class FiniquitoActivity : AppCompatActivity() {
         else
             "Renuncia voluntaria. Estimación ISR ${MotorFiscal.ACTUAL.anio}"
         panel.visibility = View.GONE
+        btnPdf.visibility = View.GONE
     }
 
     private fun pintarPildora(b: AppCompatButton, activo: Boolean) {
@@ -298,16 +344,18 @@ class FiniquitoActivity : AppCompatActivity() {
             return
         }
 
+        val otros = leer(etOtros)
         val r = MotorLiquidacion.liquidacion(
-            sueldo, anios, leer(etDiarioInt), leer(etSmg), leer(etOtros)
+            sueldo, anios, leer(etDiarioInt), leer(etSmg), otros, con20Dias
         )
+        SesionCalculos.liquidacion = DatosLiquidacionPdf(sueldo, con20Dias, otros, r)
 
         panel.removeAllViews()
 
         titulo("Indemnización")
         fila("Salario diario usado", mx(r.salarioDiario))
         fila("3 meses de salario", mx(r.tresMeses))
-        fila("20 días por año de servicio", mx(r.veinteDias))
+        if (con20Dias) fila("20 días por año de servicio", mx(r.veinteDias)) else fila("20 días por año de servicio", "No incluidos")
         fila("Prima de antigüedad (12 días por año)", mx(r.primaAntiguedad))
         fila("Total de la liquidación", mx(r.total), true)
 
@@ -328,73 +376,4 @@ class FiniquitoActivity : AppCompatActivity() {
 
         val nota = TextView(this)
         nota.text = "La empresa te retiene al pagar (tasa de tu último sueldo mensual sobre la parte gravada). " +
-            "El impuesto definitivo se ajusta en tu declaración anual, y la diferencia puede regresarte. " +
-            "El finiquito (aguinaldo, vacaciones) se calcula aparte en la opción RENUNCIA; suma ambos para el total."
-        nota.textSize = 12f
-        nota.setTextColor(gris)
-        nota.setPadding(0, dp(8), 0, 0)
-        panel.addView(nota)
-
-        panel.visibility = View.VISIBLE
-    }
-
-    private fun calcularRenuncia() {
-        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
-
-        val sueldo = leer(etSueldo)
-        val anios = leer(etAnios).toInt()
-        val diasAniv = leer(etDiasAniv).toInt()
-        val vacTom = leer(etVacTomadas)
-        val diasAnio = leer(etDiasAnio).toInt()
-        val diasAg = leer(etDiasAguinaldo)
-        val diasPend = leer(etDiasPend)
-
-        if (sueldo <= 0.0) {
-            Toast.makeText(this, "Ingresa un sueldo mensual bruto válido", Toast.LENGTH_SHORT).show()
-            return
-        }
-        if (diasAniv < 0 || diasAniv > 365) {
-            Toast.makeText(this, "Los días desde tu aniversario deben ser de 0 a 365", Toast.LENGTH_SHORT).show()
-            return
-        }
-        if (diasAnio <= 0 || diasAnio > 365) {
-            Toast.makeText(this, "Los días trabajados en el año deben ser de 1 a 365", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val r = MotorFiniquito.finiquito(
-            sueldo, anios, diasAniv, vacTom, diasAnio, diasAg, diasPend
-        )
-
-        panel.removeAllViews()
-
-        titulo("Sueldo pendiente")
-        fila("Días que te deben", String.format(Locale.US, "%.0f", r.diasSueldoPendiente))
-        fila("Importe", mx(r.sueldoPendiente), true)
-
-        titulo("Vacaciones proporcionales")
-        fila("Días que te corresponden al año", String.format(Locale.US, "%.0f", r.diasVacacionesCorresponden))
-        fila("Días proporcionales a pagar", String.format(Locale.US, "%.2f", r.diasVacacionesPagar))
-        fila("Importe", mx(r.vacaciones), true)
-
-        titulo("Prima vacacional (25%)")
-        fila("Monto bruto", mx(r.primaVacacional.monto))
-        fila("Parte exenta (15 UMA)", mx(r.primaVacacional.exento))
-        fila("Parte gravada", mx(r.primaVacacional.gravado))
-        fila("ISR estimado", mx(r.primaVacacional.isr), true)
-
-        titulo("Aguinaldo proporcional")
-        fila("Monto bruto", mx(r.aguinaldo.monto))
-        fila("Parte exenta (30 UMA)", mx(r.aguinaldo.exento))
-        fila("Parte gravada", mx(r.aguinaldo.gravado))
-        fila("ISR estimado", mx(r.aguinaldo.isr), true)
-
-        titulo("TOTAL DEL FINIQUITO")
-        fila("Total bruto", mx(r.totalBruto), true)
-        fila("ISR total estimado", mx(r.isrTotal), true)
-        fila("Neto a recibir", mx(r.neto), true)
-
-        panel.visibility = View.VISIBLE
-    }
-}
+            "El impuesto definitivo se ajusta en tu declaración anual,
