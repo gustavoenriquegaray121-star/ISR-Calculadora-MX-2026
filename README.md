@@ -1,4 +1,4 @@
-# 📊 ISR Calculadora MX 2026
+# 📊 ISR Calculadora MX 2027
 ### La calculadora de impuestos más completa para trabajadores mexicanos
 
 [
@@ -19,36 +19,68 @@
 
 ---
 
-## ¿Qué es ISR Calculadora MX 2026?
+# ISR 2027 Calculadora Fiscal
 
-Calcula tu **Impuesto Sobre la Renta (ISR)** mensual en segundos, usando las tablas oficiales del SAT 2026. Conoce tu sueldo neto real, cuánto pagas de ISR, IMSS y deducciones — todo en una pantalla.
+Calcula impuestos de forma **rápida, clara y profesional**, con las tablas oficiales del SAT.
+
+**ISR 2027** te ayuda a obtener resultados confiables en minutos, ya sea que necesites un cálculo sencillo o un **reporte completo para entregar a un cliente**.
 
 **Sin complicaciones. Sin errores. Sin sorpresas.**
 
 ---
 
-## ✅ Características
+## ¿Para quién es?
 
-- 🔢 Cálculo ISR con tablas SAT 2026 oficiales (11 tramos)
-- 🏥 Cuota IMSS obrera (2.375%) opcional
-- 💸 Subsidio al empleo automático
-- 📋 Deducciones manuales personalizadas
-- 📊 Gráfica visual ISR vs IMSS vs Neto
-- 💎 Reporte PDF Premium profesional
-- 👑 Reporte PDF Súper Premium con nombre de despacho
-- 📤 Compartir PDF por WhatsApp
-- 💡 Tips fiscales del SAT
-- 📱 AdMob integrado
+- **Contadores y despachos**
+- **Freelancers y personas físicas**
+- **Dueños de negocio**
+- **Abogados laboralistas**
+- **Abogados de lo familiar**
 
 ---
 
-## 💎 Planes
+## Qué puedes calcular
+
+- **ISR mensual** con tablas SAT 2026 oficiales (11 tramos)
+- **Subsidio al empleo** automático
+- **Cuota IMSS obrera** (2.375%) opcional, con o sin IMSS
+- **Deducciones manuales** personalizadas
+- **Desglose de IVA** (gratis)
+- **RESICO y comparativo de regímenes**: RESICO vs sueldo y honorarios
+- **Aguinaldo y prima vacacional** con su parte exenta en UMA
+- **Finiquito por renuncia**
+- **Liquidación por despido**: indemnización y prima de antigüedad
+- **Estimación de devolución anual** con topes de deducciones
+- **Gráfica visual** ISR vs IMSS vs Neto
+- **Tips fiscales** del SAT
+
+---
+
+## Versión Premium
+
+- **Reporte PDF profesional** listo para enviar
+- Incluye **nombre del titular y del despacho**
+- **Desglose claro con gráficas**
+- Ideal para **compartir por WhatsApp** durante una llamada con tu cliente
+- **Sin anuncios**
+
+---
+
+## Planes
 
 | Plan | Precio | Beneficios |
 |------|--------|------------|
-| Gratuito | $0 | Cálculo ISR completo |
-| Premium | $699/año | PDF + Gráficas + Sin anuncios |
-| Súper Premium | $899/año | Todo + Despacho en PDF + IA |
+| **Gratuito** | $0 | Cálculo ISR completo y desglose de IVA |
+| **Premium** | $699/año | Herramientas completas, PDF con gráficas y sin anuncios |
+| **Súper Premium** | $899/año | Todo lo Premium, nombre de despacho en PDF y asesor virtual fiscal |
+
+---
+
+## Aviso importante
+
+Los cálculos son **estimaciones con fines informativos** y **no sustituyen la asesoría de un contador o abogado**. Siempre verifica con las disposiciones vigentes del SAT.
+
+**Actualizada para el ejercicio fiscal 2026 / 2027.**
 
 ---
 
