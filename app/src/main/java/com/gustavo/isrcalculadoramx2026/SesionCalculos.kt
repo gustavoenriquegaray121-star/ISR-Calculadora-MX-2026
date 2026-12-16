@@ -33,8 +33,35 @@ data class DatosPrestaciones(
     val prima: ResultadoPrestacion
 )
 
+data class DatosFiniquitoPdf(
+    val sueldoMensual: Double,
+    val resultado: ResultadoFiniquito
+)
+
+data class DatosLiquidacionPdf(
+    val sueldoMensual: Double,
+    val con20Dias: Boolean,
+    val otrosIngresos: Double,
+    val resultado: ResultadoLiquidacion
+)
+
+data class DatosDevolucionPdf(
+    val resultado: ResultadoDevolucion
+)
+
 object SesionCalculos {
     var sueldo: DatosSueldo? = null
     var resico: DatosResico? = null
     var prestaciones: DatosPrestaciones? = null
+    var finiquito: DatosFiniquitoPdf? = null
+    var liquidacion: DatosLiquidacionPdf? = null
+    var devolucion: DatosDevolucionPdf? = null
+
+    /** Datos de portada del reporte, capturados en la pantalla principal. */
+    var titular: String = ""
+    var despacho: String = ""
+
+    fun hayAlgo(): Boolean =
+        sueldo != null || resico != null || prestaciones != null ||
+            finiquito != null || liquidacion != null || devolucion != null
 }
