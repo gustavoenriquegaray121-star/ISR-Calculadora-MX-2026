@@ -247,115 +247,142 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="10dp" />
 
-            <TextView
-                android:id="@+id/tvBarraPremium"
+            <LinearLayout
+                android:id="@+id/cardHerramientasPremium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="HERRAMIENTAS PREMIUM"
-                android:background="@drawable/btn_dorado"
-                android:textColor="#000000"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:gravity="center"
-                android:padding="14dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="14dp" />
+                android:orientation="vertical"
+                android:background="@drawable/card_premium"
+                android:padding="18dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="24dp">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnResico"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:text="RESICO Y COMPARATIVO"
-                android:background="@drawable/btn_herramienta"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:layout_marginBottom="10dp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnAguinaldo"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:text="AGUINALDO Y PRIMA"
-                android:background="@drawable/btn_herramienta"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:layout_marginBottom="12dp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnFiniquito"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:text="FINIQUITO Y LIQUIDACIÓN"
-                android:background="@drawable/btn_herramienta"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:layout_marginBottom="12dp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnDevolucion"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:text="DEVOLUCIÓN ANUAL"
-                android:background="@drawable/btn_herramienta"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:layout_marginBottom="0dp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnExportarPDF"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="EXPORTAR PDF COMPLETO"
-                android:background="@drawable/btn_dorado"
-                android:textColor="#000000"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="28dp" />
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardPremium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="#1A2A1A"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Plan Premium"
-                        android:textColor="#FFD700"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="8dp" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sin anuncios\nRESICO y comparativo de regímenes\nAguinaldo y prima vacacional\nFiniquito y liquidación\nDevolución anual estimada\nGráfica y reporte en PDF con tu nombre o despacho\nNuevas herramientas fiscales incluidas"
-                        android:textColor="#EEEEEE"
-                        android:textSize="14sp"
-                        android:layout_marginBottom="12dp" />
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/btnUpgradePremium"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:text="CONOCER PREMIUM"
-                        android:background="@drawable/btn_dorado"
-                        android:textColor="#000000"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                    android:text="HERRAMIENTAS PREMIUM"
+                    android:textColor="#FFD700"
+                    android:textSize="19sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    android:gravity="center" />
+
+                <View
+                    android:layout_width="64dp"
+                    android:layout_height="2dp"
+                    android:layout_gravity="center_horizontal"
+                    android:background="#D4AF37"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Finiquito y liquidación, devolución anual, RESICO, aguinaldo, reportes en PDF y sin anuncios."
+                    android:textColor="#F5F5F5"
+                    android:textSize="14sp"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/tvPrecioPremium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="#FFD700"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:padding="14dp"
+                    android:layout_marginTop="14dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnVerPremium"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="VER PREMIUM"
+                    android:background="@drawable/btn_dorado"
+                    android:textColor="#000000"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginTop="10dp" />
+
+                <TextView
+                    android:id="@+id/tvPremiumActivo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Premium activo"
+                    android:textColor="#7CFC9A"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="INCLUYE"
+                    android:textColor="#D4AF37"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.1"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="10dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnResico"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:text="RESICO Y COMPARATIVO"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginBottom="10dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnAguinaldo"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:text="AGUINALDO Y PRIMA"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginBottom="10dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnFiniquito"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:text="FINIQUITO Y LIQUIDACIÓN"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginBottom="10dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnDevolucion"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:text="DEVOLUCIÓN ANUAL"
+                    android:background="@drawable/btn_herramienta"
+                    android:textColor="#FFD700"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:layout_marginBottom="14dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnExportarPDF"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="EXPORTAR PDF COMPLETO"
+                    android:background="@drawable/btn_dorado"
+                    android:textColor="#000000"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <com.google.android.gms.ads.AdView
                 android:id="@+id/adView"
