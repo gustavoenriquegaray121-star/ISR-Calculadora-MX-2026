@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.FileProvider
@@ -48,13 +47,18 @@ object ExportarPDF {
             PremiumManager.mostrarInvitacion(act)
             return
         }
-        AlertDialog.Builder(act)
-            .setTitle("Exportar PDF")
-            .setItems(arrayOf("Compartir", "Guardar y abrir")) { _, cual ->
-                generar(act, clave, cual == 0)
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        val dialog = android.app.Dialog(act)
+        dialog.setContentView(R.layout.dialog_premium)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.findViewById<View>(R.id.btn_share_pdf).setOnClickListener {
+            generar(act, clave, true)
+            dialog.dismiss()
+        }
+        dialog.findViewById<View>(R.id.btn_save_pdf).setOnClickListener {
+            generar(act, clave, false)
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 
     fun generar(act: AppCompatActivity, clave: String?, compartir: Boolean) {
