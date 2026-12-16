@@ -81,8 +81,9 @@ class MainActivity : AppCompatActivity() {
         binding.tvPrecioPremium.text = PremiumManager.PRECIO_TEXTO
         val pildora = GradientDrawable()
         pildora.cornerRadius = 12f * resources.displayMetrics.density
-        pildora.setColor(Color.parseColor("#33000000"))
-        pildora.setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
+        pildora.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        pildora.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
+        pildora.setStroke((2f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
         binding.tvPrecioPremium.background = pildora
         binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
