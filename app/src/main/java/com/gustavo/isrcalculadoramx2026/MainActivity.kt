@@ -2,6 +2,8 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -81,10 +83,13 @@ class MainActivity : AppCompatActivity() {
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
         binding.btnDevolucion.setOnClickListener { abrirPremium(DevolucionActivity::class.java) }
 
-        binding.tvBarraPremium.text = PremiumManager.textoBarra()
-        binding.tvBarraPremium.setOnClickListener {
-            if (!PremiumManager.esPremium(this)) PremiumManager.mostrarInvitacion(this)
-        }
+        binding.tvPrecioPremium.text = PremiumManager.PRECIO_TEXTO
+        val pildora = GradientDrawable()
+        pildora.cornerRadius = 12f * resources.displayMetrics.density
+        pildora.setColor(Color.parseColor("#33000000"))
+        pildora.setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
+        binding.tvPrecioPremium.background = pildora
+        binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
         binding.btnExportarPDF.setOnClickListener {
             if (!PremiumManager.esPremium(this)) {
@@ -95,10 +100,6 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, "Primero haz un cálculo para incluirlo en el reporte", Toast.LENGTH_LONG).show()
             }
-        }
-
-        binding.btnUpgradePremium.setOnClickListener {
-            PremiumManager.mostrarInvitacion(this)
         }
 
         aplicarEstadoPremium()
@@ -135,7 +136,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun aplicarEstadoPremium() {
         val premium = PremiumManager.esPremium(this)
-        binding.cardPremium.visibility = if (premium) View.GONE else View.VISIBLE
+        val depurable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        binding.btnVerPremium.visibility = if (premium) View.GONE else View.VISIBLE
+        binding.tvPrecioPremium.visibility =
+            if (!premium || depurable) View.VISIBLE else View.GONE
+        binding.tvPremiumActivo.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etNombre.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etDespacho.visibility = if (premium) View.VISIBLE else View.GONE
         if (premium) {
