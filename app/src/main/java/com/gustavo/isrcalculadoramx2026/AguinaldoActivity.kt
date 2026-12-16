@@ -32,6 +32,7 @@ class AguinaldoActivity : AppCompatActivity() {
     private lateinit var etDiasVacaciones: EditText
     private lateinit var etPorcentajePrima: EditText
     private lateinit var panel: LinearLayout
+    private lateinit var btnPdf: AppCompatButton
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -105,6 +106,9 @@ class AguinaldoActivity : AppCompatActivity() {
         panel.layoutParams = pp
         panel.visibility = android.view.View.GONE
         col.addView(panel)
+
+        btnPdf = ExportarPDF.crearBoton(this) { ExportarPDF.PRESTACIONES }
+        col.addView(btnPdf)
 
         val volver = AppCompatButton(this)
         volver.text = "Volver"
@@ -243,5 +247,6 @@ class AguinaldoActivity : AppCompatActivity() {
         SesionCalculos.prestaciones = DatosPrestaciones(sueldo, diasAg, diasTr, diasVac, pct, ag, pr)
 
         panel.visibility = android.view.View.VISIBLE
+        btnPdf.visibility = android.view.View.VISIBLE
     }
 }
