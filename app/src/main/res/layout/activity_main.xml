@@ -278,6 +278,17 @@
                 android:textColor="#FFD700"
                 android:textStyle="bold"
                 android:textSize="15sp"
+                android:layout_marginBottom="12dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnFiniquito"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:text="FINIQUITO  |  PREMIUM"
+                android:background="@drawable/btn_herramienta"
+                android:textColor="#FFD700"
+                android:textStyle="bold"
+                android:textSize="15sp"
                 android:layout_marginBottom="28dp" />
 
             <androidx.cardview.widget.CardView
