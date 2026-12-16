@@ -73,7 +73,7 @@ class DevolucionActivity : AppCompatActivity() {
         t1.setTypeface(null, Typeface.BOLD)
         t1.setTextColor(dorado)
         val t2 = TextView(this)
-        t2.text = "Declaración anual de sueldos, ejercicio ${MotorDevolucion.ACTUAL.anio}. " +
+        t2.text = "Declaración anual de sueldos. " +
             "Los datos salen de tu constancia de sueldos y de tus facturas. Todos los montos son del año completo."
         t2.textSize = 14f
         t2.setTextColor(texto)
@@ -217,6 +217,7 @@ class DevolucionActivity : AppCompatActivity() {
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
+        b.setPadding(dp(12), 0, 0, 0)
         b.setTextColor(texto)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
