@@ -36,6 +36,7 @@ class IvaActivity : AppCompatActivity() {
     private val tintaTitulo = Color.parseColor("#8A6D12")
     private val tintaNota = Color.parseColor("#6B5A1E")
 
+    private lateinit var scroll: ScrollView
     private lateinit var etMonto: EditText
     private lateinit var etTasa: EditText
     private lateinit var tvEtiquetaMonto: TextView
@@ -70,7 +71,7 @@ class IvaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val scroll = ScrollView(this)
+        scroll = ScrollView(this)
         scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_verde)
 
         val col = LinearLayout(this)
@@ -402,6 +403,7 @@ class IvaActivity : AppCompatActivity() {
 
         panel.visibility = View.VISIBLE
         btnCompartir.visibility = View.VISIBLE
+        scroll.post { scroll.smoothScrollTo(0, maxOf(0, panel.top - dp(12))) }
     }
 
     private fun calcularHonorarios(monto: Double, tasa: Double, tasaTxt: String) {
