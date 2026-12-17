@@ -46,7 +46,9 @@ data class DatosLiquidacionPdf(
 )
 
 data class DatosDevolucionPdf(
-    val resultado: ResultadoDevolucion
+    val resultado: ResultadoDevolucion,
+    val gravados: Double = 0.0,
+    val exentos: Double = 0.0
 )
 
 object SesionCalculos {
