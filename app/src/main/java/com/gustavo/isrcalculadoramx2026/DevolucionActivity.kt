@@ -190,6 +190,7 @@ class DevolucionActivity : AppCompatActivity() {
             et,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
+        FormatoMiles.aplicar(et)
         campos[clave] = et
     }
 
