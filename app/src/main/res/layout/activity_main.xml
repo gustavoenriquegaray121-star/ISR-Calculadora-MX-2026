@@ -14,6 +14,7 @@
         android:scaleType="fitCenter" />
 
     <ScrollView
+        android:id="@+id/scrollPrincipal"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -293,10 +294,17 @@
                     android:text=""
                     android:fontFamily="serif"
                     android:textColor="#FFD700"
-                    android:textSize="21sp"
+                    android:textSize="19sp"
                     android:textStyle="bold"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="12sp"
+                    app:autoSizeMaxTextSize="19sp"
                     android:gravity="center"
-                    android:padding="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:layout_marginTop="14dp" />
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -313,15 +321,21 @@
 
                 <TextView
                     android:id="@+id/tvPremiumActivo"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Premium activo"
+                    android:layout_gravity="center_horizontal"
+                    android:text="PREMIUM ACTIVO"
                     android:fontFamily="serif"
-                    android:textColor="#1B7A4B"
-                    android:textSize="15sp"
+                    android:textColor="#FFD700"
+                    android:textSize="14sp"
                     android:textStyle="bold"
+                    android:letterSpacing="0.1"
                     android:gravity="center"
-                    android:layout_marginTop="10dp"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="22dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:layout_marginTop="12dp"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -416,6 +430,15 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ISR Calculadora MX es una herramienta informativa independiente. No representa, no está afiliada ni es operada por el SAT ni por ninguna entidad gubernamental. Los resultados son estimaciones y no sustituyen la asesoría de un contador."
+                android:textColor="#B9CBC4"
+                android:textSize="11sp"
+                android:gravity="center"
+                android:layout_marginBottom="8dp" />
 
         </LinearLayout>
     </ScrollView>
