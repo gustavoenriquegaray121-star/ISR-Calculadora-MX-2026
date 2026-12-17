@@ -10,9 +10,6 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.github.mikephil.charting.data.PieData
-import com.github.mikephil.charting.data.PieDataSet
-import com.github.mikephil.charting.data.PieEntry
 import com.gustavo.isrcalculadoramx2026.databinding.ActivityMainBinding
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -85,14 +82,12 @@ class MainActivity : AppCompatActivity() {
         pildora.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
         pildora.setStroke((2f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
         binding.tvPrecioPremium.background = pildora
-
         val insignia = GradientDrawable()
         insignia.cornerRadius = 24f * resources.displayMetrics.density
         insignia.orientation = GradientDrawable.Orientation.TOP_BOTTOM
         insignia.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
         insignia.setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
         binding.tvPremiumActivo.background = insignia
-
         binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
         binding.btnExportarPDF.setOnClickListener {
@@ -268,40 +263,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dibujarGrafica(isr: Double, imss: Double, neto: Double) {
-        val entries = mutableListOf<PieEntry>()
-        if (deduccionesManual > 0) entries.add(PieEntry(deduccionesManual.toFloat(), "Deducido"))
-        if (isr > 0) entries.add(PieEntry(isr.toFloat(), "ISR"))
-        if (imss > 0) entries.add(PieEntry(imss.toFloat(), "IMSS"))
-        entries.add(PieEntry(neto.toFloat(), "Neto"))
-
-        val colors = mutableListOf<Int>()
-        if (deduccionesManual > 0) colors.add(Color.parseColor("#9C27B0"))
-        if (isr > 0) colors.add(Color.parseColor("#FFD700"))
-        if (imss > 0) colors.add(Color.parseColor("#FF8F00"))
-        colors.add(Color.parseColor("#00C853"))
-
-        val dataSet = PieDataSet(entries, "")
-        dataSet.colors = colors
-        dataSet.valueTextColor = Color.WHITE
-        dataSet.valueTextSize = 13f
-        dataSet.sliceSpace = 4f
-        dataSet.selectionShift = 8f
-        dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-        dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-        dataSet.valueLinePart1OffsetPercentage = 80f
-        dataSet.valueLinePart1Length = 0.4f
-        dataSet.valueLinePart2Length = 0.5f
-        dataSet.valueLineColor = Color.WHITE
-
-        binding.chartGrafica.data = PieData(dataSet)
-        binding.chartGrafica.setUsePercentValues(true)
-        binding.chartGrafica.setDrawHoleEnabled(false)
-        binding.chartGrafica.setEntryLabelColor(Color.WHITE)
-        binding.chartGrafica.setEntryLabelTextSize(11f)
-        binding.chartGrafica.description.isEnabled = false
-        binding.chartGrafica.legend.textColor = Color.WHITE
-        binding.chartGrafica.legend.textSize = 12f
-        binding.chartGrafica.setExtraOffsets(24f, 24f, 24f, 24f)
-        binding.chartGrafica.invalidate()
+        val lista = mutableListOf<GraficaDona.Segmento>()
+        if (deduccionesManual > 0) lista.add(GraficaDona.Segmento("Deducido", deduccionesManual, Color.parseColor("#A8B8AE")))
+        if (isr > 0) lista.add(GraficaDona.Segmento("ISR", isr, Color.parseColor("#D4AF37")))
+        if (imss > 0) lista.add(GraficaDona.Segmento("IMSS", imss, Color.parseColor("#E07B39")))
+        lista.add(GraficaDona.Segmento("Neto", neto, Color.parseColor("#1FA463")))
+        binding.chartGrafica.mostrar(lista)
     }
 }
