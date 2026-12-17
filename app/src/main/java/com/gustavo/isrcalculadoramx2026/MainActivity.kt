@@ -85,6 +85,14 @@ class MainActivity : AppCompatActivity() {
         pildora.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
         pildora.setStroke((2f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
         binding.tvPrecioPremium.background = pildora
+
+        val insignia = GradientDrawable()
+        insignia.cornerRadius = 24f * resources.displayMetrics.density
+        insignia.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        insignia.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
+        insignia.setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
+        binding.tvPremiumActivo.background = insignia
+
         binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
         binding.btnExportarPDF.setOnClickListener {
@@ -225,6 +233,11 @@ class MainActivity : AppCompatActivity() {
         if (PremiumManager.esPremium(this)) {
             binding.chartGrafica.visibility = View.VISIBLE
             dibujarGrafica(ultimoISR, ultimoIMSS, ultimoNeto)
+        }
+
+        binding.scrollPrincipal.post {
+            val y = binding.tvResultado.top - (16f * resources.displayMetrics.density).toInt()
+            binding.scrollPrincipal.smoothScrollTo(0, max(0, y))
         }
     }
 
