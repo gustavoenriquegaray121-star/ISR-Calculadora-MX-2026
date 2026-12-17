@@ -17,15 +17,22 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
+import androidx.core.content.ContextCompat
 import java.util.Locale
+import kotlin.math.max
 
 class FiniquitoActivity : AppCompatActivity() {
 
     private val dorado = Color.parseColor("#D4AF37")
+    private val doradoTexto = Color.parseColor("#FFD700")
+    private val verdeOscuro = Color.parseColor("#0B3D30")
+    private val tintaTitulo = Color.parseColor("#8A6D12")
+    private val tintaNota = Color.parseColor("#6B5A1E")
     private val panelColor = Color.parseColor("#0B3D30")
     private val texto = Color.parseColor("#F5F5F5")
     private val gris = Color.parseColor("#B9CBC4")
 
+    private lateinit var scroll: ScrollView
     private lateinit var etSueldo: EditText
     private lateinit var etAnios: EditText
     private lateinit var etDiasAniv: EditText
@@ -62,19 +69,14 @@ class FiniquitoActivity : AppCompatActivity() {
         return g
     }
 
-    private fun fondoPantalla(): GradientDrawable {
-        val g = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.parseColor("#0D3B2E"), Color.parseColor("#07261D"), Color.parseColor("#041712"))
-        )
-        return g
-    }
+    private fun serif(negrita: Boolean): Typeface =
+        Typeface.create("serif", if (negrita) Typeface.BOLD else Typeface.NORMAL)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val scroll = ScrollView(this)
-        scroll.background = fondoPantalla()
+        scroll = ScrollView(this)
+        scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_verde)
 
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
@@ -91,7 +93,7 @@ class FiniquitoActivity : AppCompatActivity() {
         val t1 = TextView(this)
         t1.text = "Finiquito y liquidación"
         t1.textSize = 22f
-        t1.setTypeface(null, Typeface.BOLD)
+        t1.typeface = serif(true)
         t1.setTextColor(dorado)
         val t2 = TextView(this)
         tvSubtitulo = t2
@@ -187,7 +189,7 @@ class FiniquitoActivity : AppCompatActivity() {
         btn.setTextColor(Color.BLACK)
         btn.isAllCaps = false
         btn.textSize = 18f
-        btn.setTypeface(null, Typeface.BOLD)
+        btn.typeface = serif(true)
         btn.setBackgroundResource(R.drawable.btn_dorado)
         val pb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58))
         pb.topMargin = dp(22)
@@ -197,8 +199,8 @@ class FiniquitoActivity : AppCompatActivity() {
 
         panel = LinearLayout(this)
         panel.orientation = LinearLayout.VERTICAL
-        panel.setPadding(dp(16), dp(12), dp(16), dp(14))
-        panel.background = caja(panelColor)
+        panel.background = ContextCompat.getDrawable(this, R.drawable.card_premium)
+        panel.setPadding(dp(18), dp(14), dp(18), dp(14))
         val pp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         pp.topMargin = dp(18)
         panel.layoutParams = pp
@@ -214,7 +216,8 @@ class FiniquitoActivity : AppCompatActivity() {
         volver.text = "Volver"
         volver.isAllCaps = false
         volver.textSize = 16f
-        volver.setTextColor(dorado)
+        volver.typeface = serif(true)
+        volver.setTextColor(doradoTexto)
         volver.setBackgroundResource(R.drawable.btn_herramienta)
         val pv = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
         pv.topMargin = dp(14)
@@ -269,8 +272,8 @@ class FiniquitoActivity : AppCompatActivity() {
         val tv = TextView(this)
         tv.text = t
         tv.textSize = 17f
-        tv.setTypeface(null, Typeface.BOLD)
-        tv.setTextColor(dorado)
+        tv.typeface = serif(true)
+        tv.setTextColor(tintaTitulo)
         tv.setPadding(0, dp(12), 0, dp(4))
         panel.addView(tv)
     }
@@ -282,14 +285,14 @@ class FiniquitoActivity : AppCompatActivity() {
         val a = TextView(this)
         a.text = etiqueta
         a.textSize = 15f
-        a.setTextColor(texto)
+        a.setTextColor(verdeOscuro)
         a.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         val b = TextView(this)
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
         b.setPadding(dp(12), 0, 0, 0)
-        b.setTextColor(texto)
+        b.setTextColor(verdeOscuro)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
         f.addView(b)
@@ -365,7 +368,7 @@ class FiniquitoActivity : AppCompatActivity() {
         else
             "Prima con tu salario diario; no rebasa el tope de 2 veces el salario mínimo."
         notaPrima.textSize = 12f
-        notaPrima.setTextColor(gris)
+        notaPrima.setTextColor(tintaNota)
         notaPrima.setPadding(0, 0, 0, dp(4))
         panel.addView(notaPrima)
         fila("Total de la liquidación", mx(r.total), true)
@@ -380,8 +383,8 @@ class FiniquitoActivity : AppCompatActivity() {
         val grande = TextView(this)
         grande.text = mx(r.neto)
         grande.textSize = 28f
-        grande.setTypeface(null, Typeface.BOLD)
-        grande.setTextColor(Color.parseColor("#7CFC9A"))
+        grande.typeface = serif(true)
+        grande.setTextColor(verdeOscuro)
         grande.setPadding(0, dp(4), 0, dp(4))
         panel.addView(grande)
 
@@ -390,12 +393,13 @@ class FiniquitoActivity : AppCompatActivity() {
             "El impuesto definitivo se ajusta en tu declaración anual, y la diferencia puede regresarte. " +
             "El finiquito (aguinaldo, vacaciones) se calcula aparte en la opción RENUNCIA; suma ambos para el total."
         nota.textSize = 12f
-        nota.setTextColor(gris)
+        nota.setTextColor(tintaNota)
         nota.setPadding(0, dp(8), 0, 0)
         panel.addView(nota)
 
         panel.visibility = View.VISIBLE
         btnPdf.visibility = View.VISIBLE
+        scroll.post { scroll.smoothScrollTo(0, max(0, panel.top - dp(12))) }
     }
 
     private fun calcularRenuncia() {
@@ -458,5 +462,6 @@ class FiniquitoActivity : AppCompatActivity() {
 
         panel.visibility = View.VISIBLE
         btnPdf.visibility = View.VISIBLE
+        scroll.post { scroll.smoothScrollTo(0, max(0, panel.top - dp(12))) }
     }
 }
