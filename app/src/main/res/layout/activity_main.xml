@@ -209,10 +209,10 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <com.github.mikephil.charting.charts.PieChart
+            <com.gustavo.isrcalculadoramx2026.GraficaDona
                 android:id="@+id/chartGrafica"
                 android:layout_width="match_parent"
-                android:layout_height="300dp"
+                android:layout_height="wrap_content"
                 android:visibility="gone"
                 android:layout_marginBottom="24dp" />
 
