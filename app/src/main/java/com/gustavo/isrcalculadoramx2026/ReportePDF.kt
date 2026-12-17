@@ -49,6 +49,7 @@ class ReportePDF(
     private val fecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
     private val logo: Bitmap? = cargarLogo()
     private var seccionN = 0
+    private var compacto = false
 
     private fun cargarLogo(): Bitmap? {
         return try {
@@ -189,16 +190,17 @@ class ReportePDF(
         p.isFakeBoldText = false
         p.color = dorado
         canvas.drawRect(margen, y + 15f, derecha, y + 16.5f, p)
-        y += 28f
+        y += if (compacto) 26f else 28f
         contadorFila = 0
     }
 
     private fun fila(etiqueta: String, valor: String, negrita: Boolean = false) {
+        val paso = if (compacto) 18f else 20f
         asegurar(22f)
         p.style = Paint.Style.FILL
         if (contadorFila % 2 == 0) {
             p.color = franja
-            canvas.drawRect(margen, y - 2f, derecha, y + 18f, p)
+            canvas.drawRect(margen, y - 2f, derecha, y + paso - 2f, p)
         }
         contadorFila++
         p.color = texto
@@ -209,7 +211,7 @@ class ReportePDF(
         canvas.drawText(valor, derecha - 8f, y + 12f, p)
         p.textAlign = Paint.Align.LEFT
         p.isFakeBoldText = false
-        y += 20f
+        y += paso
     }
 
     private fun destacado(etiqueta: String, valor: String) {
@@ -232,6 +234,7 @@ class ReportePDF(
     }
 
     private fun barra(etiqueta: String, valor: Double, base: Double, color: Int) {
+        if (compacto) return
         asegurar(26f)
         val fraccion = if (base > 0.0) min(1.0, max(0.0, valor / base)) else 0.0
         val x0 = 190f
@@ -380,6 +383,7 @@ class ReportePDF(
     }
 
     private fun bloqueFiniquito(d: DatosFiniquitoPdf) {
+        compacto = true
         val r = d.resultado
         seccion("Finiquito por renuncia voluntaria")
         fila("Sueldo mensual bruto", mx(d.sueldoMensual))
@@ -398,6 +402,7 @@ class ReportePDF(
         nota("Estimación para renuncia voluntaria. Sueldo pendiente y vacaciones se gravan como ingreso ordinario; " +
             "aguinaldo y prima vacacional con sus exenciones de ley. No considera subsidio al empleo ni pagos " +
             "adicionales de tu contrato.")
+        compacto = false
     }
 
     private fun bloqueLiquidacion(d: DatosLiquidacionPdf) {
@@ -436,7 +441,9 @@ class ReportePDF(
     private fun bloqueDevolucion(d: DatosDevolucionPdf) {
         val r = d.resultado
         seccion("Devolución anual estimada")
-        fila("Ingresos totales del año (con exentos)", mx(r.ingresosTotales))
+        fila("Ingresos gravados del año", mx(d.gravados))
+        fila("Ingresos exentos (no entran a la base gravable)", mx(d.exentos))
+        fila("Ingresos totales (solo para calcular el tope)", mx(r.ingresosTotales))
         fila("Tope global de deducciones personales", mx(r.topeGlobal))
         subtitulo("Deducciones")
         fila("Capturadas con tope global", mx(r.sujetasCapturadas))
