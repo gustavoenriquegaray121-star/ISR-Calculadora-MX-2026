@@ -2,7 +2,6 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.os.Bundle
@@ -54,6 +53,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvEmote.alpha = 0f
         binding.tvResultado.text = ""
+
+        FormatoMiles.aplicar(binding.etSueldoBruto)
+        FormatoMiles.aplicar(binding.etDeducciones)
 
         binding.btnCalcular.setOnClickListener { calcularISR() }
 
@@ -135,10 +137,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun aplicarEstadoPremium() {
         val premium = PremiumManager.esPremium(this)
-        val depurable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         binding.btnVerPremium.visibility = if (premium) View.GONE else View.VISIBLE
-        binding.tvPrecioPremium.visibility =
-            if (!premium || depurable) View.VISIBLE else View.GONE
+        binding.tvPrecioPremium.visibility = if (premium) View.GONE else View.VISIBLE
         binding.tvPremiumActivo.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etNombre.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etDespacho.visibility = if (premium) View.VISIBLE else View.GONE
@@ -173,8 +173,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun calcularISR() {
         cerrarTeclado()
-        bruto = binding.etSueldoBruto.text.toString().toDoubleOrNull() ?: 0.0
-        deduccionesManual = binding.etDeducciones.text.toString().toDoubleOrNull() ?: 0.0
+        bruto = FormatoMiles.valor(binding.etSueldoBruto)
+        deduccionesManual = FormatoMiles.valor(binding.etDeducciones)
 
         if (bruto <= 0) {
             Toast.makeText(this, "Ingresa un sueldo bruto válido", Toast.LENGTH_SHORT).show()
