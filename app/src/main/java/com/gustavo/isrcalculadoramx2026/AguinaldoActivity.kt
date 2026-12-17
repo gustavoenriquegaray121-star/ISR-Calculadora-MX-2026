@@ -162,6 +162,7 @@ class AguinaldoActivity : AppCompatActivity() {
             et,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
+        FormatoMiles.aplicar(et)
         return et
     }
 
