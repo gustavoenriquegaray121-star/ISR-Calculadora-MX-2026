@@ -245,12 +245,14 @@ class DevolucionActivity : AppCompatActivity() {
             v("c1"), v("c2"), v("c3"), v("c4"), v("c5")
         )
         val r = MotorDevolucion.calcular(d)
-        SesionCalculos.devolucion = DatosDevolucionPdf(r)
+        SesionCalculos.devolucion = DatosDevolucionPdf(r, v("ing"), v("exe"))
 
         panel.removeAllViews()
 
         titulo("Ingresos y tope")
-        fila("Ingresos totales (con exentos)", mx(r.ingresosTotales))
+        fila("Ingresos gravados", mx(v("ing")))
+        fila("Ingresos exentos (no entran a la base)", mx(v("exe")))
+        fila("Ingresos totales (solo para el tope)", mx(r.ingresosTotales))
         fila("Tope global de deducciones", mx(r.topeGlobal))
 
         titulo("Deducciones aplicadas")
