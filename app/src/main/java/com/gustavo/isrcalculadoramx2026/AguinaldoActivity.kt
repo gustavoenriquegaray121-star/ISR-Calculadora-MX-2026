@@ -18,14 +18,20 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import java.util.Locale
+import kotlin.math.max
 
 class AguinaldoActivity : AppCompatActivity() {
 
     private val verde = Color.parseColor("#004D39")
+    private val verdeOscuro = Color.parseColor("#0B3D30")
     private val dorado = Color.parseColor("#D4AF37")
+    private val doradoTexto = Color.parseColor("#FFD700")
+    private val tintaTitulo = Color.parseColor("#8A6D12")
+    private val tintaNota = Color.parseColor("#6B5A1E")
     private val texto = Color.parseColor("#F5F5F5")
     private val gris = Color.parseColor("#B9CBC4")
 
+    private lateinit var scroll: ScrollView
     private lateinit var etSueldo: EditText
     private lateinit var etDiasAguinaldo: EditText
     private lateinit var etDiasTrabajados: EditText
@@ -38,6 +44,9 @@ class AguinaldoActivity : AppCompatActivity() {
 
     private fun mx(v: Double): String = "\$" + String.format(Locale.US, "%,.2f", v)
 
+    private fun serif(negrita: Boolean): Typeface =
+        Typeface.create("serif", if (negrita) Typeface.BOLD else Typeface.NORMAL)
+
     private fun fondo(color: Int, borde: Boolean): GradientDrawable {
         val g = GradientDrawable()
         g.cornerRadius = dp(10).toFloat()
@@ -49,8 +58,8 @@ class AguinaldoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val scroll = ScrollView(this)
-        scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_marmol)
+        scroll = ScrollView(this)
+        scroll.background = ContextCompat.getDrawable(this, R.drawable.fondo_verde)
 
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
@@ -67,8 +76,8 @@ class AguinaldoActivity : AppCompatActivity() {
         cab.background = fondo(verde, true)
         val t1 = TextView(this)
         t1.text = "Aguinaldo y prima vacacional"
-        t1.textSize = 20f
-        t1.setTypeface(null, Typeface.BOLD)
+        t1.textSize = 21f
+        t1.typeface = serif(true)
         t1.setTextColor(dorado)
         val t2 = TextView(this)
         t2.text = "Estimación de ISR con la tarifa mensual vigente"
@@ -89,9 +98,10 @@ class AguinaldoActivity : AppCompatActivity() {
         btn.text = "Calcular"
         btn.setTextColor(Color.BLACK)
         btn.isAllCaps = false
-        btn.textSize = 16f
-        btn.background = fondo(dorado, false)
-        val pb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
+        btn.textSize = 17f
+        btn.typeface = serif(true)
+        btn.setBackgroundResource(R.drawable.btn_dorado)
+        val pb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54))
         pb.topMargin = dp(20)
         btn.layoutParams = pb
         btn.setOnClickListener { calcular() }
@@ -99,8 +109,8 @@ class AguinaldoActivity : AppCompatActivity() {
 
         panel = LinearLayout(this)
         panel.orientation = LinearLayout.VERTICAL
-        panel.setPadding(dp(16), dp(12), dp(16), dp(12))
-        panel.background = fondo(Color.parseColor("#0B3D30"), true)
+        panel.background = ContextCompat.getDrawable(this, R.drawable.card_premium)
+        panel.setPadding(dp(18), dp(14), dp(18), dp(14))
         val pp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         pp.topMargin = dp(16)
         panel.layoutParams = pp
@@ -113,9 +123,10 @@ class AguinaldoActivity : AppCompatActivity() {
         val volver = AppCompatButton(this)
         volver.text = "Volver"
         volver.isAllCaps = false
-        volver.setTextColor(dorado)
-        volver.background = fondo(Color.parseColor("#0B3D30"), true)
-        val pv = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48))
+        volver.typeface = serif(true)
+        volver.setTextColor(doradoTexto)
+        volver.setBackgroundResource(R.drawable.btn_herramienta)
+        val pv = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50))
         pv.topMargin = dp(12)
         volver.layoutParams = pv
         volver.setOnClickListener { finish() }
@@ -146,7 +157,7 @@ class AguinaldoActivity : AppCompatActivity() {
         et.textSize = 18f
         et.setTextColor(texto)
         et.setPadding(dp(14), dp(12), dp(14), dp(12))
-        et.background = fondo(Color.parseColor("#0B3D30"), true)
+        et.background = fondo(verdeOscuro, true)
         contenedor.addView(
             et,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -162,9 +173,9 @@ class AguinaldoActivity : AppCompatActivity() {
     private fun titulo(texto: String) {
         val tv = TextView(this)
         tv.text = texto
-        tv.textSize = 15f
-        tv.setTypeface(null, Typeface.BOLD)
-        tv.setTextColor(dorado)
+        tv.textSize = 16f
+        tv.typeface = serif(true)
+        tv.setTextColor(tintaTitulo)
         tv.setPadding(0, dp(10), 0, dp(4))
         panel.addView(tv)
     }
@@ -176,14 +187,14 @@ class AguinaldoActivity : AppCompatActivity() {
         val a = TextView(this)
         a.text = etiqueta
         a.textSize = 15f
-        a.setTextColor(texto)
+        a.setTextColor(verdeOscuro)
         a.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         val b = TextView(this)
         b.text = valor
         b.textSize = 15f
         b.gravity = Gravity.END
         b.setPadding(dp(12), 0, 0, 0)
-        b.setTextColor(texto)
+        b.setTextColor(verdeOscuro)
         if (negrita) b.setTypeface(null, Typeface.BOLD)
         f.addView(a)
         f.addView(b)
@@ -201,7 +212,7 @@ class AguinaldoActivity : AppCompatActivity() {
             val ok = TextView(this)
             ok.text = "Este monto queda libre de ISR."
             ok.textSize = 12f
-            ok.setTextColor(dorado)
+            ok.setTextColor(tintaTitulo)
             panel.addView(ok)
         }
     }
@@ -241,7 +252,7 @@ class AguinaldoActivity : AppCompatActivity() {
             nota.text = "Con tu nivel de ingreso podría aplicar el subsidio para el empleo; " +
                 "el ISR real podría ser menor al estimado."
             nota.textSize = 12f
-            nota.setTextColor(gris)
+            nota.setTextColor(tintaNota)
             nota.setPadding(0, dp(8), 0, 0)
             panel.addView(nota)
         }
@@ -249,5 +260,6 @@ class AguinaldoActivity : AppCompatActivity() {
 
         panel.visibility = android.view.View.VISIBLE
         btnPdf.visibility = android.view.View.VISIBLE
+        scroll.post { scroll.smoothScrollTo(0, max(0, panel.top - dp(12))) }
     }
 }
