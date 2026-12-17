@@ -2,12 +2,14 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.gustavo.isrcalculadoramx2026.databinding.ActivityMainBinding
 import kotlin.math.max
@@ -90,6 +92,8 @@ class MainActivity : AppCompatActivity() {
         insignia.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
         insignia.setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
         binding.tvPremiumActivo.background = insignia
+        binding.tvPremiumActivo.text = "PREMIUM ACTIVO  ›"
+        binding.tvPremiumActivo.setOnClickListener { mostrarSuscripcion() }
         binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
         binding.btnExportarPDF.setOnClickListener {
@@ -109,6 +113,26 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         aplicarEstadoPremium()
+    }
+
+    private fun mostrarSuscripcion() {
+        AlertDialog.Builder(this)
+            .setTitle("Tu suscripción Premium")
+            .setMessage(
+                "Tu plan Premium está activo.\n\nPrecio: " + PremiumManager.PRECIO_TEXTO +
+                    ".\n\nPuedes administrar, cambiar o cancelar tu suscripción cuando quieras desde Google Play."
+            )
+            .setPositiveButton("Administrar en Google Play") { _, _ ->
+                try {
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions"))
+                    )
+                } catch (e: Exception) {
+                    Toast.makeText(this, "No se pudo abrir Google Play", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
     }
 
     private fun pintarImss() {
