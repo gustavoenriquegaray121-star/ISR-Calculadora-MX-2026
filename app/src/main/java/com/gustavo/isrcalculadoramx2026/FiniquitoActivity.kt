@@ -149,7 +149,11 @@ class FiniquitoActivity : AppCompatActivity() {
         col.addView(grupoDespido)
         etAniosServ = campo(grupoDespido, "Años de servicio con decimales (5.5 = 5 años y 6 meses; si pasan de 6 meses, la fracción cuenta como un año más para la exención)", "")
         etDiarioInt = campo(grupoDespido, "Salario diario integrado (opcional; si lo dejas vacío se usa sueldo mensual entre 30)", "")
-        etSmg = campo(grupoDespido, "Salario mínimo diario de tu zona (general: 315.04; frontera norte: 440.87)", "315.04")
+        etSmg = campo(
+            grupoDespido,
+            "Salario mínimo diario de tu zona (general: ${SalarioMinimo.general()}; frontera norte: ${SalarioMinimo.frontera()})",
+            SalarioMinimo.general().toString()
+        )
         etOtros = campo(grupoDespido, "Otros ingresos gravados que tuviste este año, incluido el finiquito (MXN)", "0")
 
         val tv20 = TextView(this)
