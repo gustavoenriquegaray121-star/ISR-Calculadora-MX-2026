@@ -2,7 +2,6 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 /**
@@ -16,7 +15,7 @@ object PremiumManager {
     private const val CLAVE = "premium_confirmado"
 
     /**
-     * Precio que se muestra en la barra de herramientas Premium.
+     * Precio que se muestra en la barra de herramientas Premium (por ejemplo: "\$49 al mes").
      * Vacio = no se muestra precio. Cuando exista Play Billing, aqui debe ir el precio que devuelve Google.
      */
     const val PRECIO_TEXTO = "\$139 al mes o \$1,499 al año"
@@ -39,14 +38,13 @@ object PremiumManager {
     }
 
     fun mostrarInvitacion(activity: AppCompatActivity) {
-        AlertDialog.Builder(activity)
-            .setTitle("Herramienta Premium")
-            .setMessage(
-                "Esta herramienta forma parte de Premium: RESICO, devolución anual, aguinaldo, " +
-                    "prima vacacional, finiquito, exportación a PDF y más. " +
-                    "La suscripción estará disponible muy pronto desde Google Play."
-            )
-            .setPositiveButton("Entendido", null)
-            .show()
+        DialogoMarca.mostrar(
+            activity,
+            "Herramienta Premium",
+            "Esta herramienta forma parte de Premium: RESICO, devolución anual, aguinaldo, " +
+                "prima vacacional, finiquito, exportación a PDF y más. " +
+                "La suscripción estará disponible muy pronto desde Google Play.",
+            "Entendido"
+        )
     }
 }
