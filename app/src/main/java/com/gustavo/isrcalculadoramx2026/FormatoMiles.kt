@@ -1,7 +1,9 @@
 package com.gustavo.isrcalculadoramx2026
 
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
+import android.text.method.NumberKeyListener
 import android.widget.EditText
 
 /**
@@ -10,7 +12,17 @@ import android.widget.EditText
  */
 object FormatoMiles {
 
+    /** Teclado numerico decimal que ademas acepta la coma de miles. */
+    private class TeclaNumerica : NumberKeyListener() {
+        override fun getAcceptedChars(): CharArray =
+            charArrayOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ',')
+
+        override fun getInputType(): Int =
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+    }
+
     fun aplicar(et: EditText) {
+        et.keyListener = TeclaNumerica()
         val inicial = et.text.toString()
         if (inicial.isNotEmpty()) {
             et.setText(formatear(inicial.replace(",", "")))
@@ -42,7 +54,7 @@ object FormatoMiles {
                             if (nuevo[pos] != ',') cuenta++
                             pos++
                         }
-                        et.setSelection(minOf(pos, nuevo.length))
+                        et.setSelection(minOf(pos, s.length))
                     }
                 } finally {
                     ocupado = false
