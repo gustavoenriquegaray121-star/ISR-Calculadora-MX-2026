@@ -73,6 +73,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnIva.setOnClickListener {
             startActivity(Intent(this, IvaActivity::class.java))
         }
+        binding.btnConversor.setOnClickListener { ConversorUmaSm.mostrar(this) }
         binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
         binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
