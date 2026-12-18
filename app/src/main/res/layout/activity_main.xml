@@ -248,6 +248,17 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="10dp" />
 
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnConversor"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:text="CONVERTIDOR UMA Y SALARIO MÍNIMO"
+                android:background="@drawable/btn_herramienta"
+                android:textColor="#FFD700"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:layout_marginBottom="10dp" />
+
             <LinearLayout
                 android:id="@+id/cardHerramientasPremium"
                 android:layout_width="match_parent"
