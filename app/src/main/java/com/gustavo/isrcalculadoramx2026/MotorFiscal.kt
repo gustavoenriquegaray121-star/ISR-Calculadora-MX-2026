@@ -1,19 +1,35 @@
 package com.gustavo.isrcalculadoramx2026
 
+import java.util.Calendar
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Motor fiscal de ISR Calculadora MX.
  * Todas las cifras viven en ConstantesFiscales: para un año nuevo
- * solo se agrega un bloque nuevo (ver FISCAL_2026) y se cambia ACTUAL.
+ * solo se agrega un bloque nuevo (ver FISCAL_2027) y se ajusta ACTUAL.
+ * ACTUAL se elige solo por la fecha del teléfono.
  */
+
+/** Año calendario de hoy, según la fecha del teléfono. */
+object Vigencia {
+    fun anioHoy(): Int = Calendar.getInstance().get(Calendar.YEAR)
+}
+
+/**
+ * Salario mínimo diario (CONASAMI). Cambia el 1 de enero de cada año.
+ * 2027: general 348.12 y zona libre de la frontera norte 462.91 (anunciado 2026-12-07).
+ */
+object SalarioMinimo {
+    fun general(anio: Int = Vigencia.anioHoy()): Double = if (anio >= 2027) 348.12 else 315.04
+    fun frontera(anio: Int = Vigencia.anioHoy()): Double = if (anio >= 2027) 462.91 else 440.87
+}
 
 data class TramoTarifa(
     val limInf: Double,
     val limSup: Double,
     val cuota: Double,
-    val tasa: Double
+    val tasa: Double // fraccion: 0.1792 = 17.92%
 )
 
 data class TramoResico(val hasta: Double, val tasa: Double)
@@ -79,12 +95,34 @@ val FISCAL_2026 = ConstantesFiscales(
     retencionPersonaMoral = 0.0125
 )
 
+/**
+ * 2027: salario minimo aparte (ver SalarioMinimo). RESICO persona fisica sube su limite
+ * de 3.5 a 5 millones de pesos (reforma a la LISR, DOF 2026-11-13). Las tasas no cambian.
+ * Tarifa de ISR y subsidio: se esperan iguales a 2026 (inflacion acumulada menor al 10%);
+ * confirmar con el Anexo 8 de la RMF 2027.
+ * UMA: sigue en 117.31 hasta el 2027-01-31. Cuando INEGI publique la UMA 2027
+ * (aplica desde el 2027-02-01) se agrega aqui; NO inventar el valor.
+ */
+val FISCAL_2027 = FISCAL_2026.copy(
+    anio = 2027,
+    resicoMensual = listOf(
+        TramoResico(25000.00, 0.0100),
+        TramoResico(50000.00, 0.0110),
+        TramoResico(83333.33, 0.0150),
+        TramoResico(208333.33, 0.0200),
+        TramoResico(5000000.00, 0.0250)
+    ),
+    resicoTope = 5000000.00
+)
+
 object MotorFiscal {
 
-    var ACTUAL: ConstantesFiscales = FISCAL_2026
+    val ACTUAL: ConstantesFiscales
+        get() = if (Vigencia.anioHoy() >= 2027) FISCAL_2027 else FISCAL_2026
 
     fun redondea(x: Double): Double = Math.round(x * 100.0) / 100.0
 
+    /** ISR de la tarifa mensual del art. 96 LISR, sin subsidio. */
     fun isrTarifa(base: Double, c: ConstantesFiscales = ACTUAL): Double {
         if (base <= 0.0) return 0.0
         for (t in c.tarifaMensual) {
@@ -95,6 +133,12 @@ object MotorFiscal {
         return 0.0
     }
 
+    /**
+     * Aguinaldo, prima vacacional o PTU.
+     * umasExentas: 30 aguinaldo, 15 prima vacacional, 15 PTU.
+     * Metodo principal: art. 174 RLISR (mensualiza la parte gravada).
+     * Tambien devuelve el metodo directo (art. 96) para comparar.
+     */
     fun isrPrestacion(
         sueldoMensual: Double,
         monto: Double,
@@ -115,6 +159,7 @@ object MotorFiscal {
         return ResultadoPrestacion(monto, exento, gravado, isr, redondea(monto - isr), directo, subsidio)
     }
 
+    /** Aguinaldo: diasAguinaldo minimo legal 15; diasTrabajados 365 si trabajo el año completo. */
     fun aguinaldo(
         sueldoMensual: Double,
         diasAguinaldo: Double,
@@ -125,6 +170,7 @@ object MotorFiscal {
         return isrPrestacion(sueldoMensual, monto, 30.0, c)
     }
 
+    /** Prima vacacional: porcentaje minimo legal 25% (0.25). */
     fun primaVacacional(
         sueldoMensual: Double,
         diasVacaciones: Double,
@@ -135,12 +181,17 @@ object MotorFiscal {
         return isrPrestacion(sueldoMensual, monto, 15.0, c)
     }
 
+    /** PTU (mayo): exenta hasta 15 UMA. */
     fun ptu(
         sueldoMensual: Double,
         montoPtu: Double,
         c: ConstantesFiscales = ACTUAL
     ): ResultadoPrestacion = isrPrestacion(sueldoMensual, montoPtu, 15.0, c)
 
+    /**
+     * RESICO persona fisica, pago mensual (art. 113-E LISR).
+     * La tasa se aplica al total cobrado del mes (sin IVA), no por tramos.
+     */
     fun isrResico(
         ingresosMes: Double,
         cobradoPersonasMorales: Double = 0.0,
