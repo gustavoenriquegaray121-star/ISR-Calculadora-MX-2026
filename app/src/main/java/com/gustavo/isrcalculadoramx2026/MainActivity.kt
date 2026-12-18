@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.gustavo.isrcalculadoramx2026.databinding.ActivityMainBinding
 import kotlin.math.max
@@ -116,13 +115,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarSuscripcion() {
-        AlertDialog.Builder(this)
-            .setTitle("Tu suscripción Premium")
-            .setMessage(
-                "Tu plan Premium está activo.\n\nPrecio: " + PremiumManager.PRECIO_TEXTO +
-                    ".\n\nPuedes administrar, cambiar o cancelar tu suscripción cuando quieras desde Google Play."
-            )
-            .setPositiveButton("Administrar en Google Play") { _, _ ->
+        DialogoMarca.mostrar(
+            this,
+            "Tu suscripción Premium",
+            "Tu plan Premium está activo.\n\nPrecio: " + PremiumManager.PRECIO_TEXTO +
+                ".\n\nPuedes administrar, cambiar o cancelar tu suscripción cuando quieras desde Google Play.",
+            "Administrar en Google Play",
+            {
                 try {
                     startActivity(
                         Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions"))
@@ -130,9 +129,9 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     Toast.makeText(this, "No se pudo abrir Google Play", Toast.LENGTH_SHORT).show()
                 }
-            }
-            .setNegativeButton("Cerrar", null)
-            .show()
+            },
+            "Cerrar"
+        )
     }
 
     private fun pintarImss() {
