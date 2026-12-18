@@ -7,7 +7,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +49,8 @@ class IvaActivity : AppCompatActivity() {
     private lateinit var btnResico: AppCompatButton
     private lateinit var btnTengoSubtotal: AppCompatButton
     private lateinit var btnQuieroNeto: AppCompatButton
+    private lateinit var btnZonaGeneral: AppCompatButton
+    private lateinit var btnZonaFrontera: AppCompatButton
     private lateinit var panel: LinearLayout
     private lateinit var btnCompartir: AppCompatButton
     private var textoParaCompartir = ""
@@ -177,7 +181,31 @@ class IvaActivity : AppCompatActivity() {
         }
 
         etMonto = campo(col, 8103, "Monto (MXN)", "")
+        val lz = TextView(this)
+        lz.text = "Zona (tasa de IVA que cobras)"
+        lz.textSize = 14f
+        lz.setTextColor(texto)
+        lz.setPadding(dp(2), dp(16), 0, dp(6))
+        col.addView(lz)
+        val filaZona = LinearLayout(this)
+        filaZona.orientation = LinearLayout.HORIZONTAL
+        btnZonaGeneral = segmento("GENERAL 16%", true)
+        btnZonaFrontera = segmento("FRONTERA 8%", false)
+        filaZona.addView(btnZonaGeneral)
+        filaZona.addView(btnZonaFrontera)
+        col.addView(filaZona)
+
         etTasa = campo(col, 8104, "Tasa de IVA (%)", "16")
+        btnZonaGeneral.setOnClickListener { etTasa.setText("16") }
+        btnZonaFrontera.setOnClickListener { etTasa.setText("8") }
+        etTasa.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                pintarZona()
+            }
+        })
+        pintarZona()
 
         val btn = AppCompatButton(this)
         btn.text = "Calcular"
@@ -266,6 +294,20 @@ class IvaActivity : AppCompatActivity() {
         on.setTextColor(Color.BLACK)
         off.setBackgroundResource(R.drawable.btn_herramienta)
         off.setTextColor(doradoTexto)
+    }
+
+    private fun pintarZona() {
+        val t = leer(etTasa)
+        if (t == 16.0) {
+            pintar(btnZonaGeneral, btnZonaFrontera)
+        } else if (t == 8.0) {
+            pintar(btnZonaFrontera, btnZonaGeneral)
+        } else {
+            btnZonaGeneral.setBackgroundResource(R.drawable.btn_herramienta)
+            btnZonaGeneral.setTextColor(doradoTexto)
+            btnZonaFrontera.setBackgroundResource(R.drawable.btn_herramienta)
+            btnZonaFrontera.setTextColor(doradoTexto)
+        }
     }
 
     private fun pintarSegmentos() {
