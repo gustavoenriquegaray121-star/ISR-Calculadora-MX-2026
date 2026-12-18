@@ -184,31 +184,27 @@
                 android:gravity="center"
                 android:layout_marginBottom="20dp" />
 
-            <androidx.cardview.widget.CardView
+            <LinearLayout
                 android:id="@+id/cardTipFiscal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 android:visibility="gone"
-                app:cardBackgroundColor="#AA004D39"
-                app:cardCornerRadius="12dp"
+                android:background="@drawable/card_premium"
+                android:padding="18dp"
                 android:layout_marginBottom="24dp">
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvTipTexto"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-                    <TextView
-                        android:id="@+id/tvTipTexto"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#FFFFFF"
-                        android:textStyle="italic"
-                        android:textSize="15sp"
-                        android:maxLines="4"
-                        android:ellipsize="none"
-                        android:scrollHorizontally="false" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                    android:textColor="#0B3D30"
+                    android:fontFamily="serif"
+                    android:textStyle="italic"
+                    android:textSize="16sp"
+                    android:maxLines="4"
+                    android:ellipsize="none"
+                    android:scrollHorizontally="false" />
+            </LinearLayout>
 
             <com.gustavo.isrcalculadoramx2026.GraficaDona
                 android:id="@+id/chartGrafica"
@@ -221,12 +217,11 @@
                 android:id="@+id/btnAsistente"
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
-                android:text="ASISTENTE IA\nAsistente virtual fiscal"
+                android:text="ASISTENTE FISCAL\nPregúntale sobre tus impuestos"
                 android:background="@drawable/btn_dorado"
                 android:textColor="#000000"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:visibility="gone"
                 android:layout_marginBottom="28dp" />
 
             <TextView
