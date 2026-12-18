@@ -119,6 +119,19 @@ class ResicoActivity : AppCompatActivity() {
         btnPdf = ExportarPDF.crearBoton(this) { ExportarPDF.RESICO }
         col.addView(btnPdf)
 
+        val btnIva7 = AppCompatButton(this)
+        btnIva7.text = "Comparador de IVA al 7%"
+        btnIva7.isAllCaps = false
+        btnIva7.textSize = 16f
+        btnIva7.typeface = serif(true)
+        btnIva7.setTextColor(doradoTexto)
+        btnIva7.setBackgroundResource(R.drawable.btn_herramienta)
+        val pi = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54))
+        pi.topMargin = dp(12)
+        btnIva7.layoutParams = pi
+        btnIva7.setOnClickListener { ComparadorIva7.mostrar(this) }
+        col.addView(btnIva7)
+
         val volver = AppCompatButton(this)
         volver.text = "Volver"
         volver.isAllCaps = false
