@@ -74,6 +74,9 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, IvaActivity::class.java))
         }
         binding.btnConversor.setOnClickListener { ConversorUmaSm.mostrar(this) }
+        binding.btnAsistente.setOnClickListener {
+            AsistenteFiscal.mostrar(this, "Pantalla principal: calculadora de ISR de sueldos")
+        }
         binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
         binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
