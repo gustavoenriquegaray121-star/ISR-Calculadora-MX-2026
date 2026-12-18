@@ -2,12 +2,15 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.text.InputFilter
 import android.text.InputType
@@ -40,6 +43,8 @@ object AsistenteFiscal {
     private const val PREFS = "asistente_fiscal"
     private const val CLAVE_ID = "dispositivo"
     private const val MAX_MENSAJE = 600
+    private const val CODIGO_VOZ = 4711
+    private var alOirVoz: ((String) -> Unit)? = null
     private const val SIN_CONEXION = "No pude conectarme. Revisa tu internet e inténtalo de nuevo."
 
     private class Respuesta(
@@ -49,6 +54,14 @@ object AsistenteFiscal {
         val limite: Int,
         val premium: Boolean
     )
+
+    /** La llama MainActivity cuando el dictado por voz termina. */
+    fun alRecibirVoz(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != CODIGO_VOZ || resultCode != Activity.RESULT_OK) return
+        val frases = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+        val dicho = if (frases != null && frases.isNotEmpty()) frases[0] else ""
+        if (dicho.isNotBlank()) alOirVoz?.invoke(dicho)
+    }
 
     private fun idDispositivo(ctx: Context): String {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -291,6 +304,17 @@ object AsistenteFiscal {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
+        // Boton grande para hablar
+        val btnHablar = AppCompatButton(act)
+        btnHablar.text = "\uD83C\uDFA4  HABLAR"
+        btnHablar.textSize = 18f
+        btnHablar.setTypeface(null, Typeface.BOLD)
+        btnHablar.setTextColor(Color.BLACK)
+        btnHablar.setBackgroundResource(R.drawable.btn_dorado)
+        val pHablar = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))
+        pHablar.setMargins(0, dp(8), 0, 0)
+        raiz.addView(btnHablar, pHablar)
+
         // Botones de abajo
         val filaBotones = LinearLayout(act)
         filaBotones.orientation = LinearLayout.HORIZONTAL
@@ -383,8 +407,32 @@ object AsistenteFiscal {
         }
 
         btnEnviar.setOnClickListener { enviar() }
+        alOirVoz = { dicho ->
+            et.setText(dicho)
+            et.setSelection(et.text.length)
+        }
+        btnHablar.setOnClickListener {
+            tts?.stop()
+            val intento = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            intento.putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            intento.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+            intento.putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla ahora")
+            try {
+                act.startActivityForResult(intento, CODIGO_VOZ)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(
+                    act,
+                    "Tu teléfono no tiene dictado por voz. Usa el micrófono de tu teclado.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
         btnVolver.setOnClickListener { dialogo.dismiss() }
         dialogo.setOnDismissListener {
+            alOirVoz = null
             tts?.stop()
             tts?.shutdown()
         }
