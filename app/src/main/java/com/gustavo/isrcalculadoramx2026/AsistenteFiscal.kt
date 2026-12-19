@@ -92,6 +92,23 @@ object AsistenteFiscal {
         libreta: String,
         datosApp: String
     ): Respuesta {
+        // Con internet lento se reintenta una vez antes de rendirse.
+        val r = consultarUnaVez(id, mensaje, historial, pantalla, libreta, datosApp)
+        if (!r.ok && r.texto == SIN_CONEXION) {
+            try { Thread.sleep(2000) } catch (e: InterruptedException) { }
+            return consultarUnaVez(id, mensaje, historial, pantalla, libreta, datosApp)
+        }
+        return r
+    }
+
+    private fun consultarUnaVez(
+        id: String,
+        mensaje: String,
+        historial: List<Pair<String, String>>,
+        pantalla: String,
+        libreta: String,
+        datosApp: String
+    ): Respuesta {
         return try {
             val cuerpo = JSONObject()
             cuerpo.put("dispositivo", id)
@@ -110,8 +127,8 @@ object AsistenteFiscal {
 
             val con = URL(URL_CHAT).openConnection() as HttpURLConnection
             con.requestMethod = "POST"
-            con.connectTimeout = 15000
-            con.readTimeout = 40000
+            con.connectTimeout = 30000
+            con.readTimeout = 90000
             con.doOutput = true
             con.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             con.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
