@@ -492,6 +492,8 @@ object AsistenteFiscal {
         val pHablar = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))
         pHablar.setMargins(0, dp(8), 0, 0)
         raiz.addView(btnHablar, pHablar)
+        // El dictado devuelve su resultado a MainActivity; en las demas pantallas se usa el microfono del teclado.
+        if (act !is MainActivity) btnHablar.visibility = View.GONE
 
         // Botones de abajo
         val filaBotones = LinearLayout(act)
