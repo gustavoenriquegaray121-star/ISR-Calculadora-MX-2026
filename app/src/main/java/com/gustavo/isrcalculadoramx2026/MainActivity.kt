@@ -217,23 +217,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarSuscripcion() {
-        DialogoMarca.mostrar(
-            this,
-            "Tu suscripción Premium",
-            "Tu plan Premium está activo.\n\nPrecio: " + PremiumManager.PRECIO_TEXTO +
-                ".\n\nPuedes administrar, cambiar o cancelar tu suscripción cuando quieras desde Google Play.",
-            "Administrar en Google Play",
-            {
-                try {
-                    startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions"))
-                    )
-                } catch (e: Exception) {
-                    Toast.makeText(this, "No se pudo abrir Google Play", Toast.LENGTH_SHORT).show()
-                }
-            },
-            "Cerrar"
-        )
+        PremiumManager.mostrarSuscripcionActiva(this)
     }
 
     private fun pintarImss() {
