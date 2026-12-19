@@ -1,15 +1,18 @@
 package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 
@@ -209,6 +212,117 @@ object PremiumManager {
         dialog.show()
         dialog.window?.setLayout(
             (activity.resources.displayMetrics.widthPixels * 0.92).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    /** Pantalla que ve quien ya es Premium al tocar "PREMIUM ACTIVO". Tarjeta marfil con dorado. */
+    fun mostrarSuscripcionActiva(activity: AppCompatActivity) {
+        val d = activity.resources.displayMetrics.density
+        val dialog = android.app.Dialog(activity)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val caja = LinearLayout(activity)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.gravity = Gravity.CENTER_HORIZONTAL
+        val pad = (24 * d).toInt()
+        caja.setPadding(pad, pad, pad, (16 * d).toInt())
+        val fondo = GradientDrawable()
+        fondo.setColor(Color.parseColor("#FBF6E6"))
+        fondo.cornerRadius = 24 * d
+        fondo.setStroke((3 * d).toInt(), Color.parseColor("#D4AF37"))
+        caja.background = fondo
+
+        val insignia = TextView(activity)
+        insignia.text = "✔  PREMIUM ACTIVO"
+        insignia.textSize = 12f
+        insignia.setTypeface(null, Typeface.BOLD)
+        insignia.setTextColor(Color.parseColor("#FFD700"))
+        insignia.gravity = Gravity.CENTER
+        insignia.setPadding((14 * d).toInt(), (5 * d).toInt(), (14 * d).toInt(), (5 * d).toInt())
+        val bf = GradientDrawable()
+        bf.setColor(Color.parseColor("#0E3B2E"))
+        bf.cornerRadius = 16 * d
+        insignia.background = bf
+        caja.addView(insignia)
+
+        val titulo = TextView(activity)
+        titulo.text = "Tu suscripción Premium"
+        titulo.textSize = 23f
+        titulo.setTypeface(Typeface.SERIF, Typeface.BOLD)
+        titulo.setTextColor(Color.parseColor("#0E3B2E"))
+        titulo.gravity = Gravity.CENTER
+        titulo.setPadding(0, (14 * d).toInt(), 0, (10 * d).toInt())
+        caja.addView(titulo)
+
+        val planes = LinearLayout(activity)
+        planes.orientation = LinearLayout.HORIZONTAL
+        val dorado = Color.parseColor("#9A7410")
+        val textos = listOf(Pair(PRECIO_MES, "al mes"), Pair(PRECIO_ANIO, "al año"))
+        for (i in textos.indices) {
+            val col = LinearLayout(activity)
+            col.orientation = LinearLayout.VERTICAL
+            col.gravity = Gravity.CENTER_HORIZONTAL
+            val p = TextView(activity)
+            p.text = textos[i].first
+            p.textSize = 30f
+            p.setTypeface(Typeface.SERIF, Typeface.BOLD)
+            p.setTextColor(dorado)
+            p.gravity = Gravity.CENTER
+            col.addView(p)
+            val per = TextView(activity)
+            per.text = textos[i].second
+            per.textSize = 15f
+            per.setTextColor(Color.parseColor("#0E3B2E"))
+            per.gravity = Gravity.CENTER
+            col.addView(per)
+            planes.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        caja.addView(planes)
+
+        val nota = TextView(activity)
+        nota.text = "Administra, cambia o cancela tu suscripción cuando quieras desde Google Play."
+        nota.textSize = 14f
+        nota.setTextColor(Color.parseColor("#3C4A45"))
+        nota.gravity = Gravity.CENTER
+        nota.setPadding(0, (14 * d).toInt(), 0, (4 * d).toInt())
+        caja.addView(nota)
+
+        val admin = AppCompatButton(activity)
+        admin.text = "ADMINISTRAR EN GOOGLE PLAY"
+        admin.isAllCaps = false
+        admin.textSize = 15f
+        admin.setTypeface(null, Typeface.BOLD)
+        admin.setTextColor(Color.BLACK)
+        admin.setBackgroundResource(R.drawable.btn_dorado)
+        val lpb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
+        lpb.topMargin = (10 * d).toInt()
+        admin.layoutParams = lpb
+        admin.setOnClickListener {
+            try {
+                activity.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions"))
+                )
+            } catch (e: Exception) {
+                Toast.makeText(activity, "No se pudo abrir Google Play", Toast.LENGTH_SHORT).show()
+            }
+        }
+        caja.addView(admin)
+
+        val cerrar = TextView(activity)
+        cerrar.text = "Cerrar"
+        cerrar.textSize = 15f
+        cerrar.setTextColor(Color.parseColor("#3C4A45"))
+        cerrar.gravity = Gravity.CENTER
+        cerrar.setPadding(0, (14 * d).toInt(), 0, (8 * d).toInt())
+        cerrar.setOnClickListener { dialog.dismiss() }
+        caja.addView(cerrar)
+
+        dialog.setContentView(caja)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(
+            (activity.resources.displayMetrics.widthPixels * 0.9).toInt(),
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }
