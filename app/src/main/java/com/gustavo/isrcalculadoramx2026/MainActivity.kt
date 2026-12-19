@@ -1,12 +1,18 @@
 package com.gustavo.isrcalculadoramx2026
 
+import android.animation.Keyframe
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -34,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private var bruto = 0.0
     private var deduccionesManual = 0.0
     private var conImss = true
+    private val latidos = ArrayList<ObjectAnimator>()
 
     private val listaTips = listOf(
         "Los honorarios médicos, dentales y de nutrición pagados con tarjeta son deducibles en tu declaración anual.",
@@ -74,9 +81,12 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, IvaActivity::class.java))
         }
         binding.btnConversor.setOnClickListener { ConversorUmaSm.mostrar(this) }
-        binding.btnAsistente.setOnClickListener {
+        val abrirAsistente = View.OnClickListener {
             AsistenteFiscal.mostrar(this, "Pantalla principal: calculadora de ISR de sueldos")
         }
+        binding.btnAsistente.setOnClickListener(abrirAsistente)
+        binding.btnBurbujaAsistente.setOnClickListener(abrirAsistente)
+        prepararAsistenteVisual()
         binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
         binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
@@ -116,6 +126,87 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         aplicarEstadoPremium()
+        iniciarLatido()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        AsistenteFiscal.alRecibirVoz(requestCode, resultCode, data)
+    }
+
+    private fun prepararAsistenteVisual() {
+        val d = resources.displayMetrics.density
+        val dorado = Color.parseColor("#D4AF37")
+        fun circuloMarfil(): GradientDrawable {
+            val g = GradientDrawable()
+            g.shape = GradientDrawable.OVAL
+            g.setColor(Color.parseColor("#FFFDF5"))
+            g.setStroke((3f * d).toInt(), dorado)
+            return g
+        }
+        binding.imgEmblema.background = circuloMarfil()
+        binding.btnBurbujaAsistente.background = circuloMarfil()
+        val halo = GradientDrawable()
+        halo.shape = GradientDrawable.OVAL
+        halo.setColor(dorado)
+        binding.viewHalo.background = halo
+        binding.viewHalo.alpha = 0f
+        val boton = GradientDrawable()
+        boton.cornerRadius = 20f * d
+        boton.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        boton.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
+        boton.setStroke((1.5f * d).toInt(), dorado)
+        binding.tvPreguntar.background = boton
+    }
+
+    private fun crearLatido(vista: View, pico: Float): ObjectAnimator {
+        fun claves(): Array<Keyframe> = arrayOf(
+            Keyframe.ofFloat(0f, 1f),
+            Keyframe.ofFloat(0.11f, pico),
+            Keyframe.ofFloat(0.22f, 1.01f),
+            Keyframe.ofFloat(0.34f, pico - 0.01f),
+            Keyframe.ofFloat(0.48f, 1f),
+            Keyframe.ofFloat(1f, 1f)
+        )
+        val a = ObjectAnimator.ofPropertyValuesHolder(
+            vista,
+            PropertyValuesHolder.ofKeyframe(View.SCALE_X, *claves()),
+            PropertyValuesHolder.ofKeyframe(View.SCALE_Y, *claves())
+        )
+        a.duration = 1600
+        a.repeatCount = ValueAnimator.INFINITE
+        return a
+    }
+
+    private fun iniciarLatido() {
+        detenerLatido()
+        val escala = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        if (escala == 0f) return
+        latidos.add(crearLatido(binding.imgEmblema, 1.06f))
+        latidos.add(crearLatido(binding.btnBurbujaAsistente, 1.05f))
+        val halo = ObjectAnimator.ofPropertyValuesHolder(
+            binding.viewHalo,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.32f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.32f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.35f, 0f)
+        )
+        halo.duration = 1600
+        halo.repeatCount = ValueAnimator.INFINITE
+        halo.interpolator = AccelerateDecelerateInterpolator()
+        latidos.add(halo)
+        for (a in latidos) a.start()
+    }
+
+    private fun detenerLatido() {
+        for (a in latidos) a.cancel()
+        latidos.clear()
+        val vistas = listOf<View>(binding.imgEmblema, binding.btnBurbujaAsistente, binding.viewHalo)
+        for (v in vistas) {
+            v.scaleX = 1f
+            v.scaleY = 1f
+        }
+        binding.viewHalo.alpha = 0f
     }
 
     private fun mostrarSuscripcion() {
@@ -196,6 +287,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         guardarPortada()
+        detenerLatido()
     }
 
     private fun calcularISR() {
