@@ -165,8 +165,9 @@ class ReportePDF(
 
     // ---------- Elementos ----------
 
-    private fun seccion(titulo: String) {
-        asegurar(70f)
+    /** minimo: espacio libre que debe haber en la pagina; si no cabe, la seccion empieza en pagina nueva. */
+    private fun seccion(titulo: String, minimo: Float = 170f) {
+        asegurar(minimo)
         seccionN++
         p.style = Paint.Style.FILL
         p.color = verde
@@ -385,7 +386,7 @@ class ReportePDF(
     private fun bloqueFiniquito(d: DatosFiniquitoPdf) {
         compacto = true
         val r = d.resultado
-        seccion("Finiquito por renuncia voluntaria")
+        seccion("Finiquito por renuncia voluntaria", 470f)
         fila("Sueldo mensual bruto", mx(d.sueldoMensual))
         subtitulo("Sueldo pendiente y vacaciones")
         fila("Días de sueldo pendientes", String.format(Locale.US, "%.0f", r.diasSueldoPendiente))
@@ -407,7 +408,7 @@ class ReportePDF(
 
     private fun bloqueLiquidacion(d: DatosLiquidacionPdf) {
         val r = d.resultado
-        seccion("Liquidación por despido injustificado")
+        seccion("Liquidación por despido injustificado", 520f)
         fila("Sueldo mensual bruto", mx(d.sueldoMensual))
         fila("Años de servicio", String.format(Locale.US, "%.2f", r.aniosServicio))
         fila("Salario diario usado", mx(r.salarioDiario))
@@ -440,7 +441,7 @@ class ReportePDF(
 
     private fun bloqueDevolucion(d: DatosDevolucionPdf) {
         val r = d.resultado
-        seccion("Devolución anual estimada")
+        seccion("Devolución anual estimada", 500f)
         fila("Ingresos gravados del año", mx(d.gravados))
         fila("Ingresos exentos (no entran a la base gravable)", mx(d.exentos))
         fila("Ingresos totales (solo para calcular el tope)", mx(r.ingresosTotales))
