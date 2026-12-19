@@ -11,6 +11,11 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.widget.TextView
+import androidx.core.widget.TextViewCompat
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
@@ -99,7 +104,21 @@ class MainActivity : AppCompatActivity() {
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
         binding.btnDevolucion.setOnClickListener { abrirPremium(DevolucionActivity::class.java) }
 
-        binding.tvPrecioPremium.text = PremiumManager.PRECIO_TEXTO
+        val tvp = binding.tvPrecioPremium
+        TextViewCompat.setAutoSizeTextTypeWithDefaults(tvp, TextView.AUTO_SIZE_TEXT_TYPE_NONE)
+        tvp.maxLines = 2
+        tvp.textSize = 16f
+        tvp.setLineSpacing(0f, 1.1f)
+        val textoPrecio = SpannableStringBuilder()
+        fun agregarPrecio(precio: String, resto: String) {
+            val ini = textoPrecio.length
+            textoPrecio.append(precio)
+            textoPrecio.setSpan(RelativeSizeSpan(1.7f), ini, textoPrecio.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            textoPrecio.append(resto)
+        }
+        agregarPrecio(PremiumManager.PRECIO_MES, " al mes\n")
+        agregarPrecio(PremiumManager.PRECIO_ANIO, " al año")
+        tvp.text = textoPrecio
         val pildora = GradientDrawable()
         pildora.cornerRadius = 12f * resources.displayMetrics.density
         pildora.orientation = GradientDrawable.Orientation.TOP_BOTTOM
