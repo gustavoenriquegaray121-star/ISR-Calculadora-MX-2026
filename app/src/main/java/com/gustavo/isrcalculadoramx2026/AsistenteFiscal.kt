@@ -11,6 +11,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Looper
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
@@ -66,7 +68,7 @@ object AsistenteFiscal {
         val libreta: String?
     )
 
-    /** La llama MainActivity cuando el dictado por voz termina. */
+    /** Recibe el resultado del dictado por voz. */
     fun alRecibirVoz(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != CODIGO_VOZ || resultCode != Activity.RESULT_OK) return
         val frases = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
@@ -492,8 +494,13 @@ object AsistenteFiscal {
         val pHablar = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))
         pHablar.setMargins(0, dp(8), 0, 0)
         raiz.addView(btnHablar, pHablar)
-        // El dictado devuelve su resultado a MainActivity; en las demas pantallas se usa el microfono del teclado.
-        if (act !is MainActivity) btnHablar.visibility = View.GONE
+        // El dictado devuelve su resultado por el registro de la pantalla, asi funciona en cualquier pantalla.
+        val registro = (act as? ComponentActivity)?.activityResultRegistry
+        val lanzadorVoz = registro?.register(
+            "voz_asistente_" + System.nanoTime(),
+            ActivityResultContracts.StartActivityForResult()
+        ) { res -> alRecibirVoz(CODIGO_VOZ, res.resultCode, res.data) }
+        if (lanzadorVoz == null) btnHablar.visibility = View.GONE
 
         // Botones de abajo
         val filaBotones = LinearLayout(act)
@@ -545,9 +552,17 @@ object AsistenteFiscal {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
+        // Para la voz: el signo $ se lee como dolares, asi que se dice en pesos.
+        fun paraVoz(mensaje: String): String {
+            var t = plano(mensaje)
+            t = Regex("[$]\\s?[\\d,]+(?:\\.\\d+)?\\s*\\(([^)]*peso[^)]*)\\)").replace(t) { it.groupValues[1] }
+            t = Regex("[$]\\s?([\\d,]+(?:\\.\\d+)?)").replace(t) { it.groupValues[1].replace(",", "") + " pesos" }
+            return t.replace("$", "")
+        }
+
         fun hablar(mensaje: String) {
             if (vozActiva && ttsListo) {
-                tts?.speak(plano(mensaje), TextToSpeech.QUEUE_FLUSH, null, "asistente")
+                tts?.speak(paraVoz(mensaje), TextToSpeech.QUEUE_FLUSH, null, "asistente")
             }
         }
 
@@ -659,7 +674,7 @@ object AsistenteFiscal {
             intento.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
             intento.putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla ahora")
             try {
-                act.startActivityForResult(intento, CODIGO_VOZ)
+                lanzadorVoz?.launch(intento)
             } catch (e: ActivityNotFoundException) {
                 Toast.makeText(
                     act,
@@ -671,6 +686,7 @@ object AsistenteFiscal {
         btnVolver.setOnClickListener { dialogo.dismiss() }
         dialogo.setOnDismissListener {
             alOirVoz = null
+            lanzadorVoz?.unregister()
             animando?.let { manejador.removeCallbacks(it) }
             tts?.stop()
             tts?.shutdown()
