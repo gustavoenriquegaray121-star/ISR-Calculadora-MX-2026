@@ -101,7 +101,7 @@ object ComparadorIva7 {
         t1.typeface = serif(true)
         t1.setTextColor(dorado)
         val t2 = TextView(act)
-        t2.text = "Opción para RESICO: pagas el 7% de lo que cobras, sin acreditar el IVA de tus gastos"
+        t2.text = "Opción para RESICO: pagas el 7% de lo que cobras sin IVA, sin acreditar el IVA de tus gastos"
         t2.textSize = 14f
         t2.setTextColor(texto)
         t2.setPadding(0, dp(4), 0, 0)
