@@ -1,5 +1,6 @@
 package com.gustavo.isrcalculadoramx2026
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -7,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -45,14 +47,19 @@ object ExportarPDF {
         return btn
     }
 
-    private fun botonDorado(act: AppCompatActivity, texto: String, d: Float): AppCompatButton {
+    private fun boton(act: AppCompatActivity, texto: String, dorado: Boolean, d: Float): AppCompatButton {
         val b = AppCompatButton(act)
         b.text = texto
         b.isAllCaps = false
         b.textSize = 16f
         b.setTypeface(null, Typeface.BOLD)
-        b.setTextColor(Color.BLACK)
-        b.setBackgroundResource(R.drawable.btn_dorado)
+        if (dorado) {
+            b.setTextColor(Color.BLACK)
+            b.setBackgroundResource(R.drawable.btn_dorado)
+        } else {
+            b.setTextColor(Color.parseColor("#FFD700"))
+            b.setBackgroundResource(R.drawable.btn_herramienta)
+        }
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
         lp.topMargin = (12 * d).toInt()
         b.layoutParams = lp
@@ -71,13 +78,19 @@ object ExportarPDF {
         val caja = LinearLayout(act)
         caja.orientation = LinearLayout.VERTICAL
         caja.gravity = Gravity.CENTER_HORIZONTAL
-        val pad = (24 * d).toInt()
-        caja.setPadding(pad, pad, pad, (16 * d).toInt())
+        val pad = (22 * d).toInt()
+        caja.setPadding(pad, (14 * d).toInt(), pad, (16 * d).toInt())
         val fondo = GradientDrawable()
-        fondo.setColor(Color.parseColor("#0E2A26"))
+        fondo.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        fondo.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
         fondo.cornerRadius = 24 * d
-        fondo.setStroke((2 * d).toInt(), Color.parseColor("#FFD700"))
+        fondo.setStroke((2 * d).toInt(), Color.parseColor("#D4AF37"))
         caja.background = fondo
+
+        val logo = ImageView(act)
+        logo.setImageResource(R.drawable.logo_app)
+        logo.scaleType = ImageView.ScaleType.FIT_CENTER
+        caja.addView(logo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (150 * d).toInt()))
 
         val titulo = TextView(act)
         titulo.text = "Reporte ejecutivo"
@@ -89,20 +102,20 @@ object ExportarPDF {
 
         val sub = TextView(act)
         sub.text = "Elige cómo quieres entregar tu reporte en PDF"
-        sub.textSize = 15f
+        sub.textSize = 14f
         sub.setTextColor(Color.parseColor("#E8F0EC"))
         sub.gravity = Gravity.CENTER
-        sub.setPadding(0, (8 * d).toInt(), 0, (8 * d).toInt())
+        sub.setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
         caja.addView(sub)
 
-        val compartir = botonDorado(act, "COMPARTIR PDF", d)
-        compartir.setOnClickListener {
+        val whatsapp = boton(act, "ENVIAR POR WHATSAPP", true, d)
+        whatsapp.setOnClickListener {
             generar(act, clave, true)
             dialog.dismiss()
         }
-        caja.addView(compartir)
+        caja.addView(whatsapp)
 
-        val guardar = botonDorado(act, "GUARDAR Y ABRIR PDF", d)
+        val guardar = boton(act, "GUARDAR EN EL TELÉFONO", false, d)
         guardar.setOnClickListener {
             generar(act, clave, false)
             dialog.dismiss()
@@ -114,7 +127,7 @@ object ExportarPDF {
         cancelar.textSize = 15f
         cancelar.setTextColor(Color.parseColor("#B9CBC4"))
         cancelar.gravity = Gravity.CENTER
-        cancelar.setPadding(0, (14 * d).toInt(), 0, (8 * d).toInt())
+        cancelar.setPadding(0, (14 * d).toInt(), 0, (6 * d).toInt())
         cancelar.setOnClickListener { dialog.dismiss() }
         caja.addView(cancelar)
 
@@ -139,7 +152,13 @@ object ExportarPDF {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                act.startActivity(Intent.createChooser(intent, "Compartir reporte fiscal"))
+                try {
+                    intent.setPackage("com.whatsapp")
+                    act.startActivity(intent)
+                } catch (e: ActivityNotFoundException) {
+                    intent.setPackage(null)
+                    act.startActivity(Intent.createChooser(intent, "Compartir reporte fiscal"))
+                }
             } else {
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, "application/pdf")
