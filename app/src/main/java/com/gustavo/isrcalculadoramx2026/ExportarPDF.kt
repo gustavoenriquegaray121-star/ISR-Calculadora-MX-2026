@@ -3,9 +3,12 @@ package com.gustavo.isrcalculadoramx2026
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -42,23 +45,86 @@ object ExportarPDF {
         return btn
     }
 
+    private fun botonDorado(act: AppCompatActivity, texto: String, d: Float): AppCompatButton {
+        val b = AppCompatButton(act)
+        b.text = texto
+        b.isAllCaps = false
+        b.textSize = 16f
+        b.setTypeface(null, Typeface.BOLD)
+        b.setTextColor(Color.BLACK)
+        b.setBackgroundResource(R.drawable.btn_dorado)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
+        lp.topMargin = (12 * d).toInt()
+        b.layoutParams = lp
+        return b
+    }
+
     fun preguntar(act: AppCompatActivity, clave: String?) {
         if (!PremiumManager.esPremium(act)) {
             PremiumManager.mostrarInvitacion(act)
             return
         }
+        val d = act.resources.displayMetrics.density
         val dialog = android.app.Dialog(act)
-        dialog.setContentView(R.layout.dialog_premium)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.findViewById<View>(R.id.btn_share_pdf).setOnClickListener {
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val caja = LinearLayout(act)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.gravity = Gravity.CENTER_HORIZONTAL
+        val pad = (24 * d).toInt()
+        caja.setPadding(pad, pad, pad, (16 * d).toInt())
+        val fondo = GradientDrawable()
+        fondo.setColor(Color.parseColor("#0E2A26"))
+        fondo.cornerRadius = 24 * d
+        fondo.setStroke((2 * d).toInt(), Color.parseColor("#FFD700"))
+        caja.background = fondo
+
+        val titulo = TextView(act)
+        titulo.text = "Reporte ejecutivo"
+        titulo.textSize = 22f
+        titulo.setTypeface(Typeface.SERIF, Typeface.BOLD)
+        titulo.setTextColor(Color.parseColor("#FFD700"))
+        titulo.gravity = Gravity.CENTER
+        caja.addView(titulo)
+
+        val sub = TextView(act)
+        sub.text = "Elige cómo quieres entregar tu reporte en PDF"
+        sub.textSize = 15f
+        sub.setTextColor(Color.parseColor("#E8F0EC"))
+        sub.gravity = Gravity.CENTER
+        sub.setPadding(0, (8 * d).toInt(), 0, (8 * d).toInt())
+        caja.addView(sub)
+
+        val compartir = botonDorado(act, "COMPARTIR PDF", d)
+        compartir.setOnClickListener {
             generar(act, clave, true)
             dialog.dismiss()
         }
-        dialog.findViewById<View>(R.id.btn_save_pdf).setOnClickListener {
+        caja.addView(compartir)
+
+        val guardar = botonDorado(act, "GUARDAR Y ABRIR PDF", d)
+        guardar.setOnClickListener {
             generar(act, clave, false)
             dialog.dismiss()
         }
+        caja.addView(guardar)
+
+        val cancelar = TextView(act)
+        cancelar.text = "Cancelar"
+        cancelar.textSize = 15f
+        cancelar.setTextColor(Color.parseColor("#B9CBC4"))
+        cancelar.gravity = Gravity.CENTER
+        cancelar.setPadding(0, (14 * d).toInt(), 0, (8 * d).toInt())
+        cancelar.setOnClickListener { dialog.dismiss() }
+        caja.addView(cancelar)
+
+        dialog.setContentView(caja)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
+        dialog.window?.setLayout(
+            (act.resources.displayMetrics.widthPixels * 0.9).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     fun generar(act: AppCompatActivity, clave: String?, compartir: Boolean) {
