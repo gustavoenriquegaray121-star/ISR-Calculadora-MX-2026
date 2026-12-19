@@ -2,7 +2,16 @@ package com.gustavo.isrcalculadoramx2026
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 
 /**
  * Punto unico para saber si el usuario tiene Premium.
@@ -14,8 +23,14 @@ object PremiumManager {
     private const val PREFS = "isr_premium"
     private const val CLAVE = "premium_confirmado"
 
+    /** Cambiar a true SOLO para ver la pantalla Premium en una compilacion de prueba. Dejar en false. */
+    private const val VER_INVITACION_EN_PRUEBA = false
+
+    const val PRECIO_MES = "\$139"
+    const val PRECIO_ANIO = "\$1,499"
+
     /**
-     * Precio que se muestra en la barra de herramientas Premium (por ejemplo: "\$49 al mes").
+     * Precio que se muestra en la barra de herramientas Premium.
      * Vacio = no se muestra precio. Cuando exista Play Billing, aqui debe ir el precio que devuelve Google.
      */
     const val PRECIO_TEXTO = "\$139 al mes o \$1,499 al año"
@@ -25,7 +40,7 @@ object PremiumManager {
 
     fun esPremium(context: Context): Boolean {
         val depurable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (depurable) return true
+        if (depurable && !VER_INVITACION_EN_PRUEBA) return true
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(CLAVE, false)
     }
 
@@ -37,14 +52,164 @@ object PremiumManager {
             .apply()
     }
 
+    private fun tarjetaPlan(
+        act: AppCompatActivity, d: Float, precio: String, periodo: String,
+        nota: String, destacado: Boolean
+    ): LinearLayout {
+        val c = LinearLayout(act)
+        c.orientation = LinearLayout.VERTICAL
+        c.gravity = Gravity.CENTER_HORIZONTAL
+        c.setPadding((8 * d).toInt(), (14 * d).toInt(), (8 * d).toInt(), (14 * d).toInt())
+        val f = GradientDrawable()
+        f.cornerRadius = 18 * d
+        if (destacado) {
+            f.setColor(Color.parseColor("#163F38"))
+            f.setStroke((3 * d).toInt(), Color.parseColor("#FFD700"))
+        } else {
+            f.setColor(Color.parseColor("#12332E"))
+            f.setStroke((1 * d).toInt(), Color.parseColor("#4F7F73"))
+        }
+        c.background = f
+
+        if (destacado) {
+            val badge = TextView(act)
+            badge.text = "MEJOR PRECIO"
+            badge.textSize = 10f
+            badge.setTypeface(null, Typeface.BOLD)
+            badge.setTextColor(Color.BLACK)
+            badge.gravity = Gravity.CENTER
+            badge.setPadding((10 * d).toInt(), (3 * d).toInt(), (10 * d).toInt(), (3 * d).toInt())
+            val bf = GradientDrawable()
+            bf.setColor(Color.parseColor("#FFD700"))
+            bf.cornerRadius = 10 * d
+            badge.background = bf
+            c.addView(badge)
+        }
+
+        val p = TextView(act)
+        p.text = precio
+        p.textSize = 30f
+        p.setTypeface(Typeface.SERIF, Typeface.BOLD)
+        p.setTextColor(Color.parseColor("#FFD700"))
+        p.gravity = Gravity.CENTER
+        p.setPadding(0, (6 * d).toInt(), 0, 0)
+        c.addView(p)
+
+        val per = TextView(act)
+        per.text = periodo
+        per.textSize = 15f
+        per.setTextColor(Color.WHITE)
+        per.gravity = Gravity.CENTER
+        c.addView(per)
+
+        val n = TextView(act)
+        n.text = nota
+        n.textSize = 12f
+        n.setTextColor(Color.parseColor("#B9CBC4"))
+        n.gravity = Gravity.CENTER
+        n.setPadding(0, (6 * d).toInt(), 0, 0)
+        c.addView(n)
+        return c
+    }
+
     fun mostrarInvitacion(activity: AppCompatActivity) {
-        DialogoMarca.mostrar(
-            activity,
-            "Herramienta Premium",
-            "Esta herramienta forma parte de Premium: RESICO, devolución anual, aguinaldo, " +
-                "prima vacacional, finiquito, exportación a PDF y más. " +
-                "La suscripción estará disponible muy pronto desde Google Play.",
-            "Entendido"
+        val d = activity.resources.displayMetrics.density
+        val dialog = android.app.Dialog(activity)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val caja = LinearLayout(activity)
+        caja.orientation = LinearLayout.VERTICAL
+        val pad = (22 * d).toInt()
+        caja.setPadding(pad, pad, pad, (16 * d).toInt())
+        val fondo = GradientDrawable()
+        fondo.setColor(Color.parseColor("#0E2A26"))
+        fondo.cornerRadius = 24 * d
+        fondo.setStroke((2 * d).toInt(), Color.parseColor("#FFD700"))
+        caja.background = fondo
+
+        val titulo = TextView(activity)
+        titulo.text = "ISR Calculadora MX\nPremium"
+        titulo.textSize = 24f
+        titulo.setTypeface(Typeface.SERIF, Typeface.BOLD)
+        titulo.setTextColor(Color.parseColor("#FFD700"))
+        titulo.gravity = Gravity.CENTER
+        caja.addView(titulo)
+
+        val sub = TextView(activity)
+        sub.text = "Tu despacho fiscal y laboral en el bolsillo"
+        sub.textSize = 14f
+        sub.setTextColor(Color.parseColor("#B9CBC4"))
+        sub.gravity = Gravity.CENTER
+        sub.setPadding(0, (6 * d).toInt(), 0, (12 * d).toInt())
+        caja.addView(sub)
+
+        val beneficios = listOf(
+            "RESICO con las tasas vigentes",
+            "Devolución anual de impuestos",
+            "Aguinaldo y prima vacacional",
+            "Finiquito, liquidación y despido",
+            "Exportar reportes a PDF",
+            "Asistente Fiscal/Laboral: 25 consultas al día",
+            "Sin publicidad"
+        )
+        for (b in beneficios) {
+            val t = TextView(activity)
+            t.text = "✔  " + b
+            t.textSize = 15.5f
+            t.setTextColor(Color.WHITE)
+            t.setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
+            caja.addView(t)
+        }
+
+        val planes = LinearLayout(activity)
+        planes.orientation = LinearLayout.HORIZONTAL
+        val lpPlanes = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        lpPlanes.topMargin = (16 * d).toInt()
+        planes.layoutParams = lpPlanes
+
+        val mensual = tarjetaPlan(activity, d, PRECIO_MES, "al mes", "Cancela cuando quieras", false)
+        val anual = tarjetaPlan(activity, d, PRECIO_ANIO, "al año", "Ahorras \$169 al año", true)
+        val lp1 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        lp1.rightMargin = (6 * d).toInt()
+        val lp2 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        lp2.leftMargin = (6 * d).toInt()
+        planes.addView(mensual, lp1)
+        planes.addView(anual, lp2)
+        caja.addView(planes)
+
+        val aviso = TextView(activity)
+        aviso.text = "La suscripción estará disponible muy pronto en Google Play."
+        aviso.textSize = 13f
+        aviso.setTextColor(Color.parseColor("#B9CBC4"))
+        aviso.gravity = Gravity.CENTER
+        aviso.setPadding(0, (14 * d).toInt(), 0, (4 * d).toInt())
+        caja.addView(aviso)
+
+        val btn = AppCompatButton(activity)
+        btn.text = "ENTENDIDO"
+        btn.isAllCaps = false
+        btn.textSize = 16f
+        btn.setTypeface(null, Typeface.BOLD)
+        btn.setTextColor(Color.BLACK)
+        btn.setBackgroundResource(R.drawable.btn_dorado)
+        val lpb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
+        lpb.topMargin = (10 * d).toInt()
+        btn.layoutParams = lpb
+        btn.setOnClickListener { dialog.dismiss() }
+        caja.addView(btn)
+
+        val scroll = ScrollView(activity)
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.addView(caja)
+
+        dialog.setContentView(scroll)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(
+            (activity.resources.displayMetrics.widthPixels * 0.92).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }
 }
