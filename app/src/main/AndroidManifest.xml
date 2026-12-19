@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".ISRApp"
         android:allowBackup="true"
         android:icon="@drawable/icono_app"
         android:roundIcon="@drawable/icono_app"
