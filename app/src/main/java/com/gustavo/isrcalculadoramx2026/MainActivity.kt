@@ -87,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         binding.btnAsistente.setOnClickListener(abrirAsistente)
         binding.btnBurbujaAsistente.setOnClickListener(abrirAsistente)
         prepararAsistenteVisual()
+        val raizVista = binding.root
+        raizVista.viewTreeObserver.addOnGlobalLayoutListener {
+            val r = android.graphics.Rect()
+            raizVista.getWindowVisibleDisplayFrame(r)
+            val tecladoVisible = raizVista.rootView.height - r.height() > raizVista.rootView.height * 0.25
+            binding.btnBurbujaAsistente.visibility = if (tecladoVisible) View.GONE else View.VISIBLE
+        }
         binding.btnResico.setOnClickListener { abrirPremium(ResicoActivity::class.java) }
         binding.btnAguinaldo.setOnClickListener { abrirPremium(AguinaldoActivity::class.java) }
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
