@@ -87,20 +87,11 @@ class GraficaDona @JvmOverloads constructor(
         }
     }
 
-    // Porcentajes con un decimal, ajustados para sumar exactamente 100.0
+    // Porcentajes con un decimal, redondeados igual que en el reporte PDF
     fun porcentajes(): List<Double> {
         val total = segmentos.sumOf { it.monto }
         if (total <= 0.0) return segmentos.map { 0.0 }
-        val redondeados = segmentos.map { round(it.monto / total * 1000.0) / 10.0 }.toMutableList()
-        val diferencia = round((100.0 - redondeados.sum()) * 10.0) / 10.0
-        if (diferencia != 0.0 && redondeados.isNotEmpty()) {
-            var mayor = 0
-            for (i in segmentos.indices) {
-                if (segmentos[i].monto > segmentos[mayor].monto) mayor = i
-            }
-            redondeados[mayor] = round((redondeados[mayor] + diferencia) * 10.0) / 10.0
-        }
-        return redondeados
+        return segmentos.map { round(it.monto / total * 1000.0) / 10.0 }
     }
 
     private fun radioExterno(w: Float): Float = min((w - 32f * d) / 2f, 128f * d)
