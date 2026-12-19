@@ -2,6 +2,10 @@ name: Build ISR APK + AAB
 
 on: [push, workflow_dispatch]
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,6 +45,7 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Build and Sign Release AAB
+        if: github.event_name == 'workflow_dispatch'
         run: |
           ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file=$(pwd)/app/isrcalculadora.jks \
@@ -53,9 +58,12 @@ jobs:
         with:
           name: ISR-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 2
 
       - name: Upload AAB
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: ISR-Release-AAB
           path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 2
