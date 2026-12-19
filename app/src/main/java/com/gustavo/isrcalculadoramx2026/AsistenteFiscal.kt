@@ -10,15 +10,22 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.text.InputFilter
 import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -35,13 +42,16 @@ import java.util.UUID
 
 /**
  * Asistente fiscal y laboral. Habla con el Worker de Cloudflare (la llave de Gemini vive alla,
- * nunca en la app). No guarda conversaciones: solo manda las ultimas preguntas para dar contexto.
+ * nunca en la app). La conversacion y la libreta de memoria se guardan SOLO en el telefono.
  */
 object AsistenteFiscal {
 
     private const val URL_CHAT = "https://isr-asistente.chisetoapp.workers.dev/chat"
     private const val PREFS = "asistente_fiscal"
     private const val CLAVE_ID = "dispositivo"
+    private const val CLAVE_HIST = "historial_json"
+    private const val CLAVE_LIBRETA = "libreta"
+    private const val MAX_GUARDADOS = 40
     private const val MAX_MENSAJE = 600
     private const val CODIGO_VOZ = 4711
     private var alOirVoz: ((String) -> Unit)? = null
@@ -52,7 +62,8 @@ object AsistenteFiscal {
         val texto: String,
         val restantes: Int,
         val limite: Int,
-        val premium: Boolean
+        val premium: Boolean,
+        val libreta: String?
     )
 
     /** La llama MainActivity cuando el dictado por voz termina. */
@@ -77,13 +88,17 @@ object AsistenteFiscal {
         id: String,
         mensaje: String,
         historial: List<Pair<String, String>>,
-        pantalla: String
+        pantalla: String,
+        libreta: String,
+        datosApp: String
     ): Respuesta {
         return try {
             val cuerpo = JSONObject()
             cuerpo.put("dispositivo", id)
             cuerpo.put("mensaje", mensaje)
             cuerpo.put("pantalla", pantalla)
+            cuerpo.put("libreta", libreta)
+            cuerpo.put("datosApp", datosApp)
             val arr = JSONArray()
             for (h in historial.takeLast(6)) {
                 val o = JSONObject()
@@ -112,14 +127,50 @@ object AsistenteFiscal {
                     j.optString("respuesta", ""),
                     j.optInt("restantes", -1),
                     j.optInt("limite", -1),
-                    j.optBoolean("premium", false)
+                    j.optBoolean("premium", false),
+                    if (j.has("libreta")) j.optString("libreta", "") else null
                 )
             } else {
-                Respuesta(false, j.optString("mensaje", SIN_CONEXION), -1, -1, false)
+                Respuesta(false, j.optString("mensaje", SIN_CONEXION), -1, -1, false, null)
             }
         } catch (e: Exception) {
-            Respuesta(false, SIN_CONEXION, -1, -1, false)
+            Respuesta(false, SIN_CONEXION, -1, -1, false, null)
         }
+    }
+
+    private fun leerHistorial(ctx: Context): ArrayList<Pair<String, String>> {
+        val lista = ArrayList<Pair<String, String>>()
+        try {
+            val txt = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CLAVE_HIST, null)
+            if (txt != null) {
+                val arr = JSONArray(txt)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    lista.add(Pair(o.optString("rol"), o.optString("texto")))
+                }
+            }
+        } catch (e: Exception) {
+            lista.clear()
+        }
+        return lista
+    }
+
+    private fun guardarHistorial(ctx: Context, lista: List<Pair<String, String>>) {
+        val arr = JSONArray()
+        for (h in lista.takeLast(MAX_GUARDADOS)) {
+            val o = JSONObject()
+            o.put("rol", h.first)
+            o.put("texto", h.second)
+            arr.put(o)
+        }
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(CLAVE_HIST, arr.toString()).apply()
+    }
+
+    private fun resumenCalculos(): String {
+        val d = SesionCalculos.sueldo ?: return ""
+        fun m(v: Double): String = String.format(Locale.US, "%,.2f", v)
+        return "Sueldo mensual bruto \$" + m(d.bruto) + ", deducciones \$" + m(d.deducciones) +
+            ", IMSS \$" + m(d.imss) + ", ISR \$" + m(d.isr) + ", neto \$" + m(d.neto) + "."
     }
 
     fun mostrar(act: Activity, pantalla: String) {
@@ -134,7 +185,11 @@ object AsistenteFiscal {
         val gris = Color.parseColor("#B9CBC4")
 
         val id = idDispositivo(act)
-        val historial = ArrayList<Pair<String, String>>()
+        val prefs = act.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val historial = leerHistorial(act)
+        var libreta = prefs.getString(CLAVE_LIBRETA, "") ?: ""
+        val manejador = Handler(Looper.getMainLooper())
+        var animando: Runnable? = null
         var esperando = false
         var vozActiva = true
         var ttsListo = false
@@ -157,7 +212,24 @@ object AsistenteFiscal {
             return g
         }
 
-        fun limpiar(s: String): String = s.replace("*", "").replace("#", "").trim()
+        fun limpiar(s: String): String = s.replace("#", "").trim()
+
+        fun plano(s: String): String = s.replace("*", "").replace("#", "").trim()
+
+        // Texto entre ** ** se muestra en negritas (las cantidades resaltan)
+        fun formatear(s: String): CharSequence {
+            val sb = SpannableStringBuilder()
+            val partes = s.replace("#", "").split("**")
+            for ((i, p) in partes.withIndex()) {
+                val limpio = p.replace("*", "")
+                val ini = sb.length
+                sb.append(limpio)
+                if (i % 2 == 1 && limpio.isNotEmpty()) {
+                    sb.setSpan(StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+            return sb
+        }
 
         val dialogo = Dialog(act, android.R.style.Theme_Black_NoTitleBar)
         dialogo.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -189,8 +261,9 @@ object AsistenteFiscal {
         bloqueTitulo.orientation = LinearLayout.VERTICAL
         bloqueTitulo.setPadding(dp(12), 0, 0, 0)
         val t1 = TextView(act)
-        t1.text = "Asistente fiscal"
-        t1.textSize = 22f
+        t1.text = "Asistente Fiscal/Laboral"
+        t1.textSize = 16f
+        t1.maxLines = 1
         t1.typeface = serif(true)
         t1.setTextColor(dorado)
         t1.setOnLongClickListener {
@@ -200,7 +273,7 @@ object AsistenteFiscal {
             true
         }
         val t2 = TextView(act)
-        t2.text = "ISR, IVA, aguinaldo, finiquito y más"
+        t2.text = "ISR, IVA, aguinaldo, finiquito, despido y más"
         t2.textSize = 14f
         t2.setTextColor(texto)
         bloqueTitulo.addView(t1)
@@ -214,7 +287,50 @@ object AsistenteFiscal {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
-        // Conversacion
+        // Preguntas frecuentes (se llenan al tocar; el usuario decide cuando enviar)
+        val chipsScroll = HorizontalScrollView(act)
+        chipsScroll.isHorizontalScrollBarEnabled = false
+        val chipsFila = LinearLayout(act)
+        chipsFila.orientation = LinearLayout.HORIZONTAL
+        chipsFila.setPadding(0, dp(8), 0, dp(4))
+        chipsScroll.addView(chipsFila)
+        raiz.addView(
+            chipsScroll,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        val preguntasFrecuentes = listOf(
+            "¿Cuánto es mi aguinaldo exento de ISR?",
+            "¿Cómo se calcula mi finiquito?",
+            "¿Qué me corresponde si me despiden?",
+            "¿Qué gastos puedo deducir en mi anual?",
+            "¿Qué es RESICO y me conviene?",
+            "¿Cuánto es la UMA y el salario mínimo?"
+        )
+        val chipsVistas = ArrayList<TextView>()
+        for (q in preguntasFrecuentes) {
+            val chip = TextView(act)
+            chip.text = q
+            chip.textSize = 14f
+            chip.setTextColor(doradoTexto)
+            chip.setPadding(dp(14), dp(8), dp(14), dp(8))
+            val gc = GradientDrawable()
+            gc.cornerRadius = dp(20).toFloat()
+            gc.setColor(verdeOscuro)
+            gc.setStroke(dp(1), dorado)
+            chip.background = gc
+            val pc = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            pc.setMargins(0, 0, dp(8), 0)
+            chipsFila.addView(chip, pc)
+            chipsVistas.add(chip)
+        }
+
+        // Conversacion (con el escudo como marca de agua)
+        val marco = FrameLayout(act)
+        val marca = ImageView(act)
+        marca.setImageResource(R.drawable.ic_asistente)
+        marca.alpha = 0.07f
+        marca.scaleType = ImageView.ScaleType.FIT_CENTER
+        marco.addView(marca, FrameLayout.LayoutParams(dp(240), dp(240), Gravity.CENTER))
         val scroll = ScrollView(act)
         val lista = LinearLayout(act)
         lista.orientation = LinearLayout.VERTICAL
@@ -223,11 +339,15 @@ object AsistenteFiscal {
             lista,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
-        raiz.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        marco.addView(
+            scroll,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        raiz.addView(marco, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         fun burbuja(mensaje: String, usuario: Boolean): TextView {
             val tv = TextView(act)
-            tv.text = mensaje
+            tv.text = formatear(mensaje)
             tv.textSize = 17f
             tv.setPadding(dp(14), dp(10), dp(14), dp(10))
             val g = GradientDrawable()
@@ -253,14 +373,55 @@ object AsistenteFiscal {
             return tv
         }
 
-        burbuja(
-            "Hola, soy tu asistente fiscal y laboral. Pregúntame sobre ISR, IVA, aguinaldo, " +
-                "finiquito, RESICO, devolución anual, UMA o salario mínimo.",
-            false
-        )
+        fun acciones(mensaje: String) {
+            val fila2 = LinearLayout(act)
+            fila2.orientation = LinearLayout.HORIZONTAL
+            fun enlace(t: String, alTocar: () -> Unit): TextView {
+                val v = TextView(act)
+                v.text = t
+                v.textSize = 13f
+                v.setTypeface(null, Typeface.BOLD)
+                v.setTextColor(doradoTexto)
+                v.setPadding(dp(10), dp(6), dp(14), dp(6))
+                v.setOnClickListener { alTocar() }
+                return v
+            }
+            fila2.addView(enlace("COPIAR") {
+                val cm = act.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("respuesta", plano(mensaje)))
+                Toast.makeText(act, "Respuesta copiada", Toast.LENGTH_SHORT).show()
+            })
+            fila2.addView(enlace("COMPARTIR") {
+                val envio = Intent(Intent.ACTION_SEND)
+                envio.type = "text/plain"
+                envio.putExtra(Intent.EXTRA_TEXT, plano(mensaje) + "\n\n— Asistente fiscal y laboral, ISR Calculadora MX")
+                act.startActivity(Intent.createChooser(envio, "Compartir respuesta"))
+            })
+            val pa = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            pa.gravity = Gravity.START
+            lista.addView(fila2, pa)
+        }
+
+        fun saludo() {
+            burbuja(
+                "Hola, soy tu asistente fiscal y laboral. Pregúntame sobre ISR, IVA, aguinaldo, " +
+                    "finiquito, despido, RESICO, devolución anual, UMA o salario mínimo.",
+                false
+            )
+        }
+
+        if (historial.isEmpty()) {
+            saludo()
+        } else {
+            for (h in historial) {
+                val esUsuario = h.first == "usuario"
+                burbuja(h.second, esUsuario)
+                if (!esUsuario) acciones(h.second)
+            }
+        }
 
         val tvRestantes = TextView(act)
-        tvRestantes.text = "Tienes 1 consulta gratis al día. Con Premium tienes más."
+        tvRestantes.text = "Consulta gratis: 1 al día. Con Premium tienes más."
         tvRestantes.textSize = 14f
         tvRestantes.setTextColor(doradoTexto)
         tvRestantes.gravity = Gravity.CENTER
@@ -324,17 +485,26 @@ object AsistenteFiscal {
         btnVoz.setTypeface(null, Typeface.BOLD)
         btnVoz.setTextColor(dorado)
         btnVoz.setBackgroundResource(R.drawable.btn_herramienta)
+        val btnBorrar = AppCompatButton(act)
+        btnBorrar.text = "BORRAR MEMORIA"
+        btnBorrar.textSize = 13f
+        btnBorrar.setTypeface(null, Typeface.BOLD)
+        btnBorrar.setTextColor(dorado)
+        btnBorrar.setBackgroundResource(R.drawable.btn_herramienta)
         val btnVolver = AppCompatButton(act)
         btnVolver.text = "VOLVER"
         btnVolver.textSize = 15f
         btnVolver.setTypeface(null, Typeface.BOLD)
         btnVolver.setTextColor(dorado)
         btnVolver.setBackgroundResource(R.drawable.btn_herramienta)
-        val pVoz = LinearLayout.LayoutParams(0, dp(48), 1f)
-        pVoz.setMargins(0, 0, dp(6), 0)
-        val pVolver = LinearLayout.LayoutParams(0, dp(48), 1f)
-        pVolver.setMargins(dp(6), 0, 0, 0)
+        val pVoz = LinearLayout.LayoutParams(0, dp(48), 0.8f)
+        pVoz.setMargins(0, 0, dp(4), 0)
+        val pBorrar = LinearLayout.LayoutParams(0, dp(48), 1.4f)
+        pBorrar.setMargins(dp(4), 0, dp(4), 0)
+        val pVolver = LinearLayout.LayoutParams(0, dp(48), 0.9f)
+        pVolver.setMargins(dp(4), 0, 0, 0)
         filaBotones.addView(btnVoz, pVoz)
+        filaBotones.addView(btnBorrar, pBorrar)
         filaBotones.addView(btnVolver, pVolver)
         val pFilaBot = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -344,8 +514,9 @@ object AsistenteFiscal {
         raiz.addView(filaBotones, pFilaBot)
 
         val aviso = TextView(act)
-        aviso.text = "Es informativo y no sustituye a un contador. No escribas RFC, CURP ni datos " +
-            "personales. No se guardan tus conversaciones."
+        aviso.text = "Es informativo y no sustituye a un contador ni a un abogado. No escribas RFC, CURP " +
+            "ni datos personales. Tu conversación se guarda solo en tu teléfono; puedes borrarla " +
+            "con BORRAR MEMORIA."
         aviso.textSize = 12f
         aviso.setTextColor(gris)
         aviso.gravity = Gravity.CENTER
@@ -357,8 +528,35 @@ object AsistenteFiscal {
 
         fun hablar(mensaje: String) {
             if (vozActiva && ttsListo) {
-                tts?.speak(mensaje, TextToSpeech.QUEUE_FLUSH, null, "asistente")
+                tts?.speak(plano(mensaje), TextToSpeech.QUEUE_FLUSH, null, "asistente")
             }
+        }
+
+        for (c in chipsVistas) {
+            c.setOnClickListener {
+                et.setText(c.text)
+                et.setSelection(et.text.length)
+                et.requestFocus()
+            }
+        }
+
+        btnBorrar.setOnClickListener {
+            DialogoMarca.mostrar(
+                act,
+                "Borrar memoria",
+                "Se borrarán esta conversación y lo que el asistente recuerda de ti. " +
+                    "Todo esto solo está guardado en tu teléfono.",
+                "Borrar",
+                {
+                    historial.clear()
+                    libreta = ""
+                    prefs.edit().remove(CLAVE_HIST).remove(CLAVE_LIBRETA).apply()
+                    lista.removeAllViews()
+                    saludo()
+                    Toast.makeText(act, "Memoria borrada", Toast.LENGTH_SHORT).show()
+                },
+                "Cancelar"
+            )
         }
 
         btnVoz.setOnClickListener {
@@ -374,21 +572,42 @@ object AsistenteFiscal {
             esperando = true
             et.setText("")
             burbuja(m, true)
-            val pensando = burbuja("Pensando…", false)
+            val ondas = arrayOf("●○○○", "○●○○", "○○●○", "○○○●", "○○●○", "○●○○")
+            val pensando = burbuja("Pensando  " + ondas[0], false)
+            var fase = 0
+            val ciclo = object : Runnable {
+                override fun run() {
+                    fase = (fase + 1) % ondas.size
+                    pensando.text = "Pensando  " + ondas[fase]
+                    manejador.postDelayed(this, 200)
+                }
+            }
+            animando = ciclo
+            manejador.postDelayed(ciclo, 200)
             btnEnviar.isEnabled = false
             tts?.stop()
             val copia = ArrayList(historial)
+            val notas = libreta
+            val datos = resumenCalculos()
             Thread {
-                val r = consultar(id, m, copia, pantalla)
+                val r = consultar(id, m, copia, pantalla, notas, datos)
                 act.runOnUiThread {
+                    manejador.removeCallbacks(ciclo)
+                    animando = null
                     esperando = false
                     btnEnviar.isEnabled = true
                     if (!dialogo.isShowing) return@runOnUiThread
                     val t = limpiar(r.texto)
-                    pensando.text = if (t.isEmpty()) SIN_CONEXION else t
+                    pensando.text = formatear(if (t.isEmpty()) SIN_CONEXION else t)
                     if (r.ok && t.isNotEmpty()) {
                         historial.add(Pair("usuario", m))
                         historial.add(Pair("asistente", t))
+                        guardarHistorial(act, historial)
+                        if (r.libreta != null) {
+                            libreta = r.libreta
+                            prefs.edit().putString(CLAVE_LIBRETA, libreta).apply()
+                        }
+                        acciones(t)
                         hablar(t)
                         if (r.restantes >= 0) {
                             tvRestantes.text = if (r.restantes == 0) {
@@ -433,6 +652,7 @@ object AsistenteFiscal {
         btnVolver.setOnClickListener { dialogo.dismiss() }
         dialogo.setOnDismissListener {
             alOirVoz = null
+            animando?.let { manejador.removeCallbacks(it) }
             tts?.stop()
             tts?.shutdown()
         }
