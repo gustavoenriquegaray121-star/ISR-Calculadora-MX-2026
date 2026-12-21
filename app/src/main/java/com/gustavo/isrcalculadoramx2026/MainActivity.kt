@@ -310,7 +310,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val imss = if (conImss) bruto * 0.02375 else 0.0
+        val imss = if (conImss) MotorFiscal.imss(bruto) else 0.0
         val gravable = bruto - deduccionesManual
 
         if (gravable <= 0) {
@@ -337,7 +337,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvResultado.text = """
             Sueldo neto: ${String.format("%,.2f", netoRedondeado)} MXN
             ISR: ${String.format("%,.2f", detalleDespues.isr)} MXN
-            IMSS (2.375%): ${String.format("%,.2f", imss)} MXN
+            IMSS (cuota obrera estimada): ${String.format("%,.2f", imss)} MXN
             Deducciones: ${String.format("%,.2f", deduccionesManual)} MXN
 
             Estimación con la tarifa mensual de ISR vigente
