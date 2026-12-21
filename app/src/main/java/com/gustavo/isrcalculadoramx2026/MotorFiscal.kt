@@ -115,12 +115,41 @@ val FISCAL_2027 = FISCAL_2026.copy(
     resicoTope = 5000000.00
 )
 
+/**
+ * IMSS cuota obrera mensual estimada (Ley del Seguro Social).
+ * Parte fija sobre el sueldo: 0.25% prestaciones en dinero + 0.375% gastos medicos de
+ * pensionados + 0.625% invalidez y vida + 1.125% cesantia y vejez = 2.375%.
+ * Cuota adicional: 0.40% sobre el excedente de 3 UMA. Tope de cotizacion: 25 UMA.
+ * Nota: se usa el sueldo bruto mensual como base; el salario base de cotizacion real
+ * puede ser mayor por el factor de integracion de prestaciones.
+ */
+object ImssObrero {
+    const val TASA_FIJA = 0.02375
+    const val TASA_EXCEDENTE = 0.0040
+    const val UMAS_EXCEDENTE = 3.0
+    const val UMAS_TOPE = 25.0
+    const val DIAS_MES = 30.4
+
+    fun mensual(sueldoMensual: Double, umaDiaria: Double): Double {
+        if (sueldoMensual <= 0.0) return 0.0
+        val tope = UMAS_TOPE * umaDiaria * DIAS_MES
+        val base = min(sueldoMensual, tope)
+        val umbral = UMAS_EXCEDENTE * umaDiaria * DIAS_MES
+        val excedente = max(0.0, base - umbral)
+        return Math.round((base * TASA_FIJA + excedente * TASA_EXCEDENTE) * 100.0) / 100.0
+    }
+}
+
 object MotorFiscal {
 
     val ACTUAL: ConstantesFiscales
         get() = if (Vigencia.anioHoy() >= 2027) FISCAL_2027 else FISCAL_2026
 
     fun redondea(x: Double): Double = Math.round(x * 100.0) / 100.0
+
+    /** IMSS cuota obrera mensual estimada con la UMA vigente. */
+    fun imss(sueldoMensual: Double, c: ConstantesFiscales = ACTUAL): Double =
+        ImssObrero.mensual(sueldoMensual, c.umaDiaria)
 
     /** ISR de la tarifa mensual del art. 96 LISR, sin subsidio. */
     fun isrTarifa(base: Double, c: ConstantesFiscales = ACTUAL): Double {
