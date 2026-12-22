@@ -1,5 +1,6 @@
 package com.gustavo.isrcalculadoramx2026
 
+import android.Manifest
 import android.app.Activity
 import android.app.Dialog
 import android.content.ActivityNotFoundException
@@ -7,14 +8,24 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.os.Handler
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Looper
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.text.InputFilter
 import android.text.InputType
@@ -35,6 +46,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.PathParser
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -60,6 +72,58 @@ object AsistenteFiscal {
     private const val CODIGO_VOZ = 4711
     private var alOirVoz: ((String) -> Unit)? = null
     private const val SIN_CONEXION = "No pude conectarme. Revisa tu internet e inténtalo de nuevo."
+
+    // Iconos dibujados con trazos vectoriales (viewport 24x24), asi no hace falta agregar archivos.
+    private const val RUTA_MIC =
+        "M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3z" +
+            "M17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11L5,11c0,3.41 2.72,6.23 6,6.72L11,21h2v-3.28" +
+            "c3.28,-0.48 6,-3.3 6,-6.72h-1.7z"
+    private const val RUTA_VOZ_SI =
+        "M3,9v6h4l5,5V4L7,9H3z" +
+            "M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02z" +
+            "M14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77" +
+            "s-2.99,-7.86 -7,-8.77z"
+    private const val RUTA_VOZ_NO =
+        "M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v2.21l2.45,2.45c0.03,-0.2 0.05,-0.41 0.05,-0.63z" +
+            "M19,12c0,0.94 -0.2,1.82 -0.54,2.64l1.51,1.51C20.63,14.91 21,13.5 21,12c0,-4.28 -2.99,-7.86 -7,-8.77" +
+            "v2.06c2.89,0.86 5,3.54 5,6.71z" +
+            "M4.27,3L3,4.27 7.73,9L3,9v6h4l5,5v-6.73l4.25,4.25c-0.67,0.52 -1.42,0.93 -2.25,1.18v2.06" +
+            "c1.38,-0.31 2.63,-0.95 3.69,-1.81L19.73,21 21,19.73l-9,-9L4.27,3z" +
+            "M12,4L9.91,6.09 12,8.18L12,4z"
+
+    private class IconoVector(datos: String, color: Int) : Drawable() {
+        private val ruta: Path = PathParser.createPathFromPathData(datos)
+        private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        init {
+            pincel.color = color
+            pincel.style = Paint.Style.FILL
+        }
+
+        override fun draw(canvas: Canvas) {
+            val b = bounds
+            val escala = Math.min(b.width(), b.height()) / 24f
+            canvas.save()
+            canvas.translate(
+                b.left + (b.width() - 24f * escala) / 2f,
+                b.top + (b.height() - 24f * escala) / 2f
+            )
+            canvas.scale(escala, escala)
+            canvas.drawPath(ruta, pincel)
+            canvas.restore()
+        }
+
+        override fun setAlpha(alpha: Int) {
+            pincel.alpha = alpha
+        }
+
+        override fun setColorFilter(filtro: ColorFilter?) {
+            pincel.colorFilter = filtro
+        }
+
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+    }
 
     private class Respuesta(
         val ok: Boolean,
@@ -395,7 +459,7 @@ object AsistenteFiscal {
             val tv = TextView(act)
             tv.text = formatear(mensaje)
             tv.textSize = 17f
-            tv.setPadding(dp(14), dp(10), dp(14), dp(10))
+            tv.setPadding(dp(16), dp(12), dp(16), dp(12))
             val g = GradientDrawable()
             g.cornerRadius = dp(16).toFloat()
             if (usuario) {
@@ -412,7 +476,7 @@ object AsistenteFiscal {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            p.setMargins(if (usuario) dp(48) else 0, dp(6), if (usuario) 0 else dp(48), dp(6))
+            p.setMargins(if (usuario) dp(48) else 0, dp(8), if (usuario) 0 else dp(8), dp(8))
             p.gravity = if (usuario) Gravity.END else Gravity.START
             lista.addView(tv, p)
             scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
@@ -543,42 +607,56 @@ object AsistenteFiscal {
 
         val tvRestantes = TextView(act)
         tvRestantes.text = "Consulta gratis: 1 al día. Con Premium tienes más."
-        tvRestantes.textSize = 14f
+        tvRestantes.textSize = 13f
         tvRestantes.setTextColor(doradoTexto)
         tvRestantes.gravity = Gravity.CENTER
-        tvRestantes.setPadding(0, dp(4), 0, dp(6))
+        tvRestantes.setPadding(0, dp(2), 0, dp(4))
         raiz.addView(
             tvRestantes,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
-        // Entrada
+        // Entrada: caja de texto + microfono compacto + ENVIAR
         val fila = LinearLayout(act)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
 
         val et = EditText(act)
-        et.hint = "Escribe o dicta tu pregunta"
+        val pistaNormal = "Escribe o dicta tu pregunta"
+        et.hint = pistaNormal
         et.setHintTextColor(gris)
         et.setTextColor(Color.WHITE)
-        et.textSize = 17f
+        et.textSize = 16f
         et.inputType = InputType.TYPE_CLASS_TEXT or
             InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
             InputType.TYPE_TEXT_FLAG_MULTI_LINE
         et.maxLines = 4
-        et.minHeight = dp(52)
+        et.minHeight = dp(48)
         et.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(MAX_MENSAJE))
         et.setBackgroundResource(R.drawable.edittext_gold_glow)
-        et.setPadding(dp(12), dp(8), dp(12), dp(8))
+        et.setPadding(dp(12), dp(6), dp(12), dp(6))
         fila.addView(et, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val colorMic = Color.parseColor("#0B2E22")
+        val colorMicEscuchando = Color.parseColor("#C62828")
+        val btnMic = ImageView(act)
+        btnMic.setBackgroundResource(R.drawable.btn_dorado)
+        btnMic.setImageDrawable(IconoVector(RUTA_MIC, colorMic))
+        btnMic.scaleType = ImageView.ScaleType.FIT_CENTER
+        btnMic.setPadding(dp(11), dp(11), dp(11), dp(11))
+        btnMic.isClickable = true
+        btnMic.contentDescription = "Hablar para dictar la pregunta"
+        val pMic = LinearLayout.LayoutParams(dp(48), dp(48))
+        pMic.setMargins(dp(8), 0, 0, 0)
+        fila.addView(btnMic, pMic)
 
         val btnEnviar = AppCompatButton(act)
         btnEnviar.text = "ENVIAR"
-        btnEnviar.textSize = 16f
+        btnEnviar.textSize = 14f
         btnEnviar.setTypeface(null, Typeface.BOLD)
         btnEnviar.setTextColor(Color.BLACK)
         btnEnviar.setBackgroundResource(R.drawable.btn_dorado)
-        val pEnviar = LinearLayout.LayoutParams(dp(104), dp(52))
+        val pEnviar = LinearLayout.LayoutParams(dp(92), dp(48))
         pEnviar.setMargins(dp(8), 0, 0, 0)
         fila.addView(btnEnviar, pEnviar)
         raiz.addView(
@@ -586,33 +664,33 @@ object AsistenteFiscal {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
-        // Boton grande para hablar
-        val btnHablar = AppCompatButton(act)
-        btnHablar.text = "\uD83C\uDFA4  HABLAR"
-        btnHablar.textSize = 18f
-        btnHablar.setTypeface(null, Typeface.BOLD)
-        btnHablar.setTextColor(Color.BLACK)
-        btnHablar.setBackgroundResource(R.drawable.btn_dorado)
-        val pHablar = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))
-        pHablar.setMargins(0, dp(8), 0, 0)
-        raiz.addView(btnHablar, pHablar)
-        // El dictado devuelve su resultado por el registro de la pantalla, asi funciona en cualquier pantalla.
+        // Los dos permisos/resultados se registran en la pantalla, asi funciona en cualquier pantalla.
         val registro = (act as? ComponentActivity)?.activityResultRegistry
         val lanzadorVoz = registro?.register(
             "voz_asistente_" + System.nanoTime(),
             ActivityResultContracts.StartActivityForResult()
         ) { res -> alRecibirVoz(CODIGO_VOZ, res.resultCode, res.data) }
-        if (lanzadorVoz == null) btnHablar.visibility = View.GONE
+        var alConcederMicrofono: (Boolean) -> Unit = { }
+        val lanzadorPermiso = registro?.register(
+            "permiso_mic_" + System.nanoTime(),
+            ActivityResultContracts.RequestPermission()
+        ) { concedido -> alConcederMicrofono(concedido) }
 
-        // Botones de abajo
+        // Botones de abajo: bocina compacta, BORRAR MEMORIA y VOLVER
         val filaBotones = LinearLayout(act)
         filaBotones.orientation = LinearLayout.HORIZONTAL
-        val btnVoz = AppCompatButton(act)
-        btnVoz.text = "VOZ: SÍ"
-        btnVoz.textSize = 15f
-        btnVoz.setTypeface(null, Typeface.BOLD)
-        btnVoz.setTextColor(dorado)
+        filaBotones.gravity = Gravity.CENTER_VERTICAL
+
+        val azulVoz = Color.parseColor("#38BDF8")
+        val grisVoz = Color.parseColor("#9E9E9E")
+        val btnVoz = ImageView(act)
         btnVoz.setBackgroundResource(R.drawable.btn_herramienta)
+        btnVoz.setImageDrawable(IconoVector(RUTA_VOZ_SI, azulVoz))
+        btnVoz.scaleType = ImageView.ScaleType.FIT_CENTER
+        btnVoz.setPadding(dp(10), dp(10), dp(10), dp(10))
+        btnVoz.isClickable = true
+        btnVoz.contentDescription = "Activar o silenciar la voz"
+
         val btnBorrar = AppCompatButton(act)
         btnBorrar.text = "BORRAR MEMORIA"
         btnBorrar.textSize = 13f
@@ -621,31 +699,27 @@ object AsistenteFiscal {
         btnBorrar.setBackgroundResource(R.drawable.btn_herramienta)
         val btnVolver = AppCompatButton(act)
         btnVolver.text = "VOLVER"
-        btnVolver.textSize = 15f
+        btnVolver.textSize = 14f
         btnVolver.setTypeface(null, Typeface.BOLD)
         btnVolver.setTextColor(dorado)
         btnVolver.setBackgroundResource(R.drawable.btn_herramienta)
-        val pVoz = LinearLayout.LayoutParams(0, dp(48), 0.8f)
-        pVoz.setMargins(0, 0, dp(4), 0)
-        val pBorrar = LinearLayout.LayoutParams(0, dp(48), 1.4f)
-        pBorrar.setMargins(dp(4), 0, dp(4), 0)
-        val pVolver = LinearLayout.LayoutParams(0, dp(48), 0.9f)
-        pVolver.setMargins(dp(4), 0, 0, 0)
-        filaBotones.addView(btnVoz, pVoz)
+        filaBotones.addView(btnVoz, LinearLayout.LayoutParams(dp(48), dp(44)))
+        val pBorrar = LinearLayout.LayoutParams(0, dp(44), 1f)
+        pBorrar.setMargins(dp(10), 0, dp(10), 0)
         filaBotones.addView(btnBorrar, pBorrar)
-        filaBotones.addView(btnVolver, pVolver)
+        filaBotones.addView(btnVolver, LinearLayout.LayoutParams(dp(112), dp(44)))
         val pFilaBot = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        pFilaBot.setMargins(0, dp(8), 0, 0)
+        pFilaBot.setMargins(0, dp(10), 0, 0)
         raiz.addView(filaBotones, pFilaBot)
 
         val aviso = TextView(act)
         aviso.text = "Es informativo y no sustituye a un contador ni a un abogado. No escribas RFC, CURP " +
             "ni datos personales. Tu conversación se guarda solo en tu teléfono; puedes borrarla " +
             "con BORRAR MEMORIA."
-        aviso.textSize = 12f
+        aviso.textSize = 11f
         aviso.setTextColor(gris)
         aviso.gravity = Gravity.CENTER
         aviso.setPadding(0, dp(8), 0, 0)
@@ -697,8 +771,16 @@ object AsistenteFiscal {
 
         btnVoz.setOnClickListener {
             vozActiva = !vozActiva
-            btnVoz.text = if (vozActiva) "VOZ: SÍ" else "VOZ: NO"
-            if (!vozActiva) tts?.stop()
+            if (vozActiva) {
+                btnVoz.setImageDrawable(IconoVector(RUTA_VOZ_SI, azulVoz))
+                btnVoz.alpha = 1f
+                Toast.makeText(act, "Voz activada", Toast.LENGTH_SHORT).show()
+            } else {
+                btnVoz.setImageDrawable(IconoVector(RUTA_VOZ_NO, grisVoz))
+                btnVoz.alpha = 0.8f
+                tts?.stop()
+                Toast.makeText(act, "Voz silenciada", Toast.LENGTH_SHORT).show()
+            }
         }
 
         fun enviar() {
@@ -766,8 +848,8 @@ object AsistenteFiscal {
             et.setText(dicho)
             et.setSelection(et.text.length)
         }
-        btnHablar.setOnClickListener {
-            tts?.stop()
+        // Plan B: la ventanita de voz de Google (si el telefono no deja escuchar dentro de la app).
+        fun usarVentanaDeVoz() {
             val intento = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             intento.putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -777,7 +859,7 @@ object AsistenteFiscal {
             intento.putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla ahora")
             try {
                 lanzadorVoz?.launch(intento)
-            } catch (e: ActivityNotFoundException) {
+            } catch (e: Exception) {
                 Toast.makeText(
                     act,
                     "Tu teléfono no tiene dictado por voz. Usa el micrófono de tu teclado.",
@@ -785,11 +867,108 @@ object AsistenteFiscal {
                 ).show()
             }
         }
+
+        var reconocedor: SpeechRecognizer? = null
+        var escuchando = false
+
+        fun terminarEscucha() {
+            escuchando = false
+            btnMic.setImageDrawable(IconoVector(RUTA_MIC, colorMic))
+            et.hint = pistaNormal
+            try { reconocedor?.destroy() } catch (e: Exception) { }
+            reconocedor = null
+        }
+
+        fun escuchar() {
+            if (!SpeechRecognizer.isRecognitionAvailable(act)) {
+                usarVentanaDeVoz()
+                return
+            }
+            tts?.stop()
+            try {
+                val rec = SpeechRecognizer.createSpeechRecognizer(act)
+                reconocedor = rec
+                rec.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) {
+                        et.hint = "Te escucho... habla ahora"
+                    }
+                    override fun onBeginningOfSpeech() { }
+                    override fun onRmsChanged(rmsdB: Float) { }
+                    override fun onBufferReceived(buffer: ByteArray?) { }
+                    override fun onEndOfSpeech() { }
+                    override fun onEvent(eventType: Int, params: Bundle?) { }
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val lista2 = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val dicho = if (lista2 != null && lista2.isNotEmpty()) lista2[0] else ""
+                        if (dicho.isNotBlank()) {
+                            et.setText(dicho)
+                            et.setSelection(et.text.length)
+                        }
+                    }
+                    override fun onResults(results: Bundle?) {
+                        val lista2 = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val dicho = if (lista2 != null && lista2.isNotEmpty()) lista2[0] else ""
+                        if (dicho.isNotBlank()) {
+                            et.setText(dicho)
+                            et.setSelection(et.text.length)
+                        }
+                        terminarEscucha()
+                    }
+                    override fun onError(error: Int) {
+                        terminarEscucha()
+                        when (error) {
+                            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                                Toast.makeText(act, "No te escuché. Toca el micrófono e inténtalo de nuevo.", Toast.LENGTH_SHORT).show()
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> usarVentanaDeVoz()
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                                Toast.makeText(act, "Sin internet para el dictado.", Toast.LENGTH_SHORT).show()
+                            else -> usarVentanaDeVoz()
+                        }
+                    }
+                })
+                val intento = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                intento.putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                intento.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+                intento.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                intento.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, act.packageName)
+                escuchando = true
+                btnMic.setImageDrawable(IconoVector(RUTA_MIC, colorMicEscuchando))
+                rec.startListening(intento)
+            } catch (e: Exception) {
+                terminarEscucha()
+                usarVentanaDeVoz()
+            }
+        }
+
+        alConcederMicrofono = { concedido ->
+            if (concedido) escuchar() else usarVentanaDeVoz()
+        }
+
+        btnMic.setOnClickListener {
+            if (escuchando) {
+                // Segundo toque: termina de escuchar y muestra lo que dijiste.
+                try { reconocedor?.stopListening() } catch (e: Exception) { }
+            } else if (ContextCompat.checkSelfPermission(act, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                escuchar()
+            } else if (lanzadorPermiso != null) {
+                lanzadorPermiso.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                usarVentanaDeVoz()
+            }
+        }
         btnVolver.setOnClickListener { dialogo.dismiss() }
         dialogo.setOnDismissListener {
             alOirVoz = null
             lanzadorVoz?.unregister()
             animando?.let { manejador.removeCallbacks(it) }
+            lanzadorPermiso?.unregister()
+            try { reconocedor?.destroy() } catch (e: Exception) { }
+            reconocedor = null
             tts?.stop()
             tts?.shutdown()
         }
