@@ -45,10 +45,12 @@ import java.util.UUID
 /**
  * Asistente fiscal y laboral. Habla con el Worker de Cloudflare (la llave de Gemini vive alla,
  * nunca en la app). La conversacion y la libreta de memoria se guardan SOLO en el telefono.
+ * Cada respuesta tiene el enlace REPORTAR (exigido por Google Play para apps con IA).
  */
 object AsistenteFiscal {
 
     private const val URL_CHAT = "https://isr-asistente.chisetoapp.workers.dev/chat"
+    private const val URL_REPORTE = "https://isr-asistente.chisetoapp.workers.dev/reportar"
     private const val PREFS = "asistente_fiscal"
     private const val CLAVE_ID = "dispositivo"
     private const val CLAVE_HIST = "historial_json"
@@ -68,7 +70,7 @@ object AsistenteFiscal {
         val libreta: String?
     )
 
-    /** Recibe el resultado del dictado por voz. */
+    /** La llama MainActivity cuando el dictado por voz termina. */
     fun alRecibirVoz(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != CODIGO_VOZ || resultCode != Activity.RESULT_OK) return
         val frases = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
@@ -154,6 +156,31 @@ object AsistenteFiscal {
             }
         } catch (e: Exception) {
             Respuesta(false, SIN_CONEXION, -1, -1, false, null)
+        }
+    }
+
+    /** Envia al Worker el reporte de una respuesta (incorrecta, ofensiva u otro). Devuelve el mensaje para el usuario. */
+    private fun enviarReporte(id: String, motivo: String, pregunta: String, respuesta: String): String {
+        return try {
+            val cuerpo = JSONObject()
+            cuerpo.put("dispositivo", id)
+            cuerpo.put("motivo", motivo)
+            cuerpo.put("pregunta", pregunta)
+            cuerpo.put("respuesta", respuesta)
+            val con = URL(URL_REPORTE).openConnection() as HttpURLConnection
+            con.requestMethod = "POST"
+            con.connectTimeout = 20000
+            con.readTimeout = 30000
+            con.doOutput = true
+            con.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            con.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
+            val codigo = con.responseCode
+            val flujo = if (codigo in 200..299) con.inputStream else con.errorStream
+            val crudo = flujo?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            con.disconnect()
+            JSONObject(crudo).optString("mensaje", SIN_CONEXION)
+        } catch (e: Exception) {
+            SIN_CONEXION
         }
     }
 
@@ -392,7 +419,7 @@ object AsistenteFiscal {
             return tv
         }
 
-        fun acciones(mensaje: String) {
+        fun acciones(mensaje: String, pregunta: String) {
             val fila2 = LinearLayout(act)
             fila2.orientation = LinearLayout.HORIZONTAL
             fun enlace(t: String, alTocar: () -> Unit): TextView {
@@ -416,6 +443,21 @@ object AsistenteFiscal {
                 envio.putExtra(Intent.EXTRA_TEXT, plano(mensaje) + "\n\n— Asistente fiscal y laboral, ISR Calculadora MX")
                 act.startActivity(Intent.createChooser(envio, "Compartir respuesta"))
             })
+            fila2.addView(enlace("REPORTAR") {
+                val motivos = arrayOf("Es incorrecta", "Es ofensiva o inapropiada", "Otro problema")
+                val claves = arrayOf("incorrecta", "ofensiva", "otro")
+                android.app.AlertDialog.Builder(act)
+                    .setTitle("Reportar esta respuesta")
+                    .setItems(motivos) { _, cual ->
+                        Toast.makeText(act, "Enviando reporte...", Toast.LENGTH_SHORT).show()
+                        Thread {
+                            val aviso = enviarReporte(id, claves[cual], pregunta, plano(mensaje))
+                            act.runOnUiThread { Toast.makeText(act, aviso, Toast.LENGTH_LONG).show() }
+                        }.start()
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            })
             val pa = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             pa.gravity = Gravity.START
             lista.addView(fila2, pa)
@@ -432,10 +474,11 @@ object AsistenteFiscal {
         if (historial.isEmpty()) {
             saludo()
         } else {
+            var ultimaPregunta = ""
             for (h in historial) {
                 val esUsuario = h.first == "usuario"
                 burbuja(h.second, esUsuario)
-                if (!esUsuario) acciones(h.second)
+                if (esUsuario) ultimaPregunta = h.second else acciones(h.second, ultimaPregunta)
             }
         }
 
@@ -641,7 +684,7 @@ object AsistenteFiscal {
                             libreta = r.libreta
                             prefs.edit().putString(CLAVE_LIBRETA, libreta).apply()
                         }
-                        acciones(t)
+                        acciones(t, m)
                         hablar(t)
                         if (r.restantes >= 0) {
                             tvRestantes.text = if (r.restantes == 0) {
