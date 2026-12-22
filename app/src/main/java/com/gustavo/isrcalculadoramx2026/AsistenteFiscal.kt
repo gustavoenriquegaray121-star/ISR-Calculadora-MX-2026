@@ -446,17 +446,76 @@ object AsistenteFiscal {
             fila2.addView(enlace("REPORTAR") {
                 val motivos = arrayOf("Es incorrecta", "Es ofensiva o inapropiada", "Otro problema")
                 val claves = arrayOf("incorrecta", "ofensiva", "otro")
-                android.app.AlertDialog.Builder(act)
-                    .setTitle("Reportar esta respuesta")
-                    .setItems(motivos) { _, cual ->
+                val d = Dialog(act)
+                d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+                val tarjeta = LinearLayout(act)
+                tarjeta.orientation = LinearLayout.VERTICAL
+                tarjeta.setPadding(dp(20), dp(20), dp(20), dp(16))
+                tarjeta.background = caja(verdeOscuro)
+
+                val titulo = TextView(act)
+                titulo.text = "Reportar esta respuesta"
+                titulo.textSize = 20f
+                titulo.typeface = serif(true)
+                titulo.setTextColor(dorado)
+                titulo.gravity = Gravity.CENTER
+                tarjeta.addView(titulo)
+
+                val rayita = View(act)
+                rayita.setBackgroundColor(dorado)
+                val pRayita = LinearLayout.LayoutParams(dp(64), dp(2))
+                pRayita.gravity = Gravity.CENTER_HORIZONTAL
+                pRayita.setMargins(0, dp(10), 0, dp(10))
+                tarjeta.addView(rayita, pRayita)
+
+                val pregunta2 = TextView(act)
+                pregunta2.text = "¿Qué pasó con esta respuesta?"
+                pregunta2.textSize = 15f
+                pregunta2.setTextColor(texto)
+                pregunta2.gravity = Gravity.CENTER
+                tarjeta.addView(pregunta2)
+
+                for (i in motivos.indices) {
+                    val b = AppCompatButton(act)
+                    b.text = motivos[i]
+                    b.textSize = 15f
+                    b.setTypeface(null, Typeface.BOLD)
+                    b.setTextColor(doradoTexto)
+                    b.setBackgroundResource(R.drawable.btn_herramienta)
+                    b.isAllCaps = false
+                    b.setOnClickListener {
+                        d.dismiss()
                         Toast.makeText(act, "Enviando reporte...", Toast.LENGTH_SHORT).show()
                         Thread {
-                            val aviso = enviarReporte(id, claves[cual], pregunta, plano(mensaje))
-                            act.runOnUiThread { Toast.makeText(act, aviso, Toast.LENGTH_LONG).show() }
+                            val resultado = enviarReporte(id, claves[i], pregunta, plano(mensaje))
+                            act.runOnUiThread { Toast.makeText(act, resultado, Toast.LENGTH_LONG).show() }
                         }.start()
                     }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                    val pb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
+                    pb.setMargins(0, dp(10), 0, 0)
+                    tarjeta.addView(b, pb)
+                }
+
+                val cancelar = TextView(act)
+                cancelar.text = "CANCELAR"
+                cancelar.textSize = 14f
+                cancelar.setTypeface(null, Typeface.BOLD)
+                cancelar.setTextColor(gris)
+                cancelar.gravity = Gravity.CENTER
+                cancelar.setPadding(dp(12), dp(14), dp(12), dp(6))
+                cancelar.setOnClickListener { d.dismiss() }
+                tarjeta.addView(
+                    cancelar,
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                )
+
+                d.setContentView(tarjeta)
+                d.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                d.window?.setLayout(
+                    (act.resources.displayMetrics.widthPixels * 0.9).toInt(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                d.show()
             })
             val pa = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             pa.gravity = Gravity.START
