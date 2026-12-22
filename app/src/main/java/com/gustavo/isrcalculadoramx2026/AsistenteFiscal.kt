@@ -18,6 +18,7 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import androidx.activity.ComponentActivity
@@ -725,6 +726,26 @@ object AsistenteFiscal {
         aviso.setPadding(0, dp(8), 0, 0)
         raiz.addView(
             aviso,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+
+        val enlacePolitica = TextView(act)
+        val textoPolitica = android.text.SpannableString("Política de privacidad")
+        textoPolitica.setSpan(android.text.style.UnderlineSpan(), 0, textoPolitica.length, 0)
+        enlacePolitica.text = textoPolitica
+        enlacePolitica.textSize = 13f
+        enlacePolitica.setTextColor(doradoTexto)
+        enlacePolitica.gravity = Gravity.CENTER
+        enlacePolitica.setPadding(0, dp(6), 0, dp(6))
+        enlacePolitica.setOnClickListener {
+            try {
+                act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sites.google.com/view/isr-calculadora-mx-privacidad")))
+            } catch (e: Exception) {
+                Toast.makeText(act, "No se pudo abrir el navegador.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        raiz.addView(
+            enlacePolitica,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
