@@ -118,7 +118,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cuota IMSS obrera (2.375%)"
+                android:text="Cuota IMSS obrera (estimada)"
                 android:textColor="#FFD700"
                 android:textSize="15sp"
                 android:textStyle="bold"
