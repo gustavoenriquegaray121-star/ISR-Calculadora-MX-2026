@@ -135,6 +135,17 @@ class MainActivity : AppCompatActivity() {
         binding.tvPremiumActivo.setOnClickListener { mostrarSuscripcion() }
         binding.btnVerPremium.setOnClickListener { PremiumManager.mostrarInvitacion(this) }
 
+        val textoPolitica = android.text.SpannableString("Política de privacidad")
+        textoPolitica.setSpan(android.text.style.UnderlineSpan(), 0, textoPolitica.length, 0)
+        binding.tvPoliticaPrivacidad.text = textoPolitica
+        binding.tvPoliticaPrivacidad.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sites.google.com/view/isr-calculadora-mx-privacidad")))
+            } catch (e: Exception) {
+                Toast.makeText(this, "No se pudo abrir el navegador.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         binding.btnExportarPDF.setOnClickListener {
             if (!PremiumManager.esPremium(this)) {
                 PremiumManager.mostrarInvitacion(this)
