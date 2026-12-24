@@ -32,7 +32,7 @@ object PremiumManager {
     private const val CLAVE = "premium_confirmado"
 
     /** Cambiar a true SOLO para ver la pantalla Premium en una compilacion de prueba. Dejar en false. */
-    private const val VER_INVITACION_EN_PRUEBA = false
+    private const val VER_INVITACION_EN_PRUEBA = true
 
     const val PRECIO_MES = "\$139"
     const val PRECIO_ANIO = "\$1,499"
