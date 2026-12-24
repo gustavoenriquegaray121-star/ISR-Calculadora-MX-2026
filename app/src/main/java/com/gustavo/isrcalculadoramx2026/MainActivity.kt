@@ -46,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private var deduccionesManual = 0.0
     private var conImss = true
     private val latidos = ArrayList<ObjectAnimator>()
+    private var tarjetasPrecio: View? = null
 
     private val listaTips = listOf(
         "Los honorarios médicos, dentales y de nutrición pagados con tarjeta son deducibles en tu declaración anual.",
@@ -104,27 +105,75 @@ class MainActivity : AppCompatActivity() {
         binding.btnFiniquito.setOnClickListener { abrirPremium(FiniquitoActivity::class.java) }
         binding.btnDevolucion.setOnClickListener { abrirPremium(DevolucionActivity::class.java) }
 
+        // Precios: dos tarjetas lado a lado (el TextView viejo queda siempre oculto).
         val tvp = binding.tvPrecioPremium
-        TextViewCompat.setAutoSizeTextTypeWithDefaults(tvp, TextView.AUTO_SIZE_TEXT_TYPE_NONE)
-        tvp.maxLines = 2
-        tvp.textSize = 16f
-        tvp.setLineSpacing(0f, 1.1f)
-        val textoPrecio = SpannableStringBuilder()
-        fun agregarPrecio(precio: String, resto: String) {
-            val ini = textoPrecio.length
-            textoPrecio.append(precio)
-            textoPrecio.setSpan(RelativeSizeSpan(1.7f), ini, textoPrecio.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            textoPrecio.append(resto)
+        tvp.visibility = View.GONE
+        val dens = resources.displayMetrics.density
+        val fila = android.widget.LinearLayout(this)
+        fila.orientation = android.widget.LinearLayout.HORIZONTAL
+        val lpFila = android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        lpFila.topMargin = (14 * dens).toInt()
+        fila.layoutParams = lpFila
+
+        fun tarjetaPrecio(precio: String, periodo: String, nota: String, destacado: Boolean): android.widget.LinearLayout {
+            val c = android.widget.LinearLayout(this)
+            c.orientation = android.widget.LinearLayout.VERTICAL
+            c.gravity = android.view.Gravity.CENTER_HORIZONTAL
+            c.setPadding((6 * dens).toInt(), (12 * dens).toInt(), (6 * dens).toInt(), (12 * dens).toInt())
+            val f = GradientDrawable()
+            f.cornerRadius = 16f * dens
+            f.orientation = GradientDrawable.Orientation.TOP_BOTTOM
+            f.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
+            f.setStroke(((if (destacado) 3f else 1.5f) * dens).toInt(), Color.parseColor("#D4AF37"))
+            c.background = f
+            if (destacado) {
+                val badge = TextView(this)
+                badge.text = "MEJOR PRECIO"
+                badge.textSize = 10f
+                badge.setTypeface(null, android.graphics.Typeface.BOLD)
+                badge.setTextColor(Color.BLACK)
+                badge.gravity = android.view.Gravity.CENTER
+                badge.setPadding((10 * dens).toInt(), (3 * dens).toInt(), (10 * dens).toInt(), (3 * dens).toInt())
+                val bf = GradientDrawable()
+                bf.setColor(Color.parseColor("#FFD700"))
+                bf.cornerRadius = 10f * dens
+                badge.background = bf
+                c.addView(badge)
+            }
+            val p = TextView(this)
+            p.text = precio
+            p.textSize = 28f
+            p.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+            p.setTextColor(Color.parseColor("#FFD700"))
+            p.gravity = android.view.Gravity.CENTER
+            p.setPadding(0, (4 * dens).toInt(), 0, 0)
+            c.addView(p)
+            val per = TextView(this)
+            per.text = periodo
+            per.textSize = 15f
+            per.setTextColor(Color.WHITE)
+            per.gravity = android.view.Gravity.CENTER
+            c.addView(per)
+            val n = TextView(this)
+            n.text = nota
+            n.textSize = 12f
+            n.setTextColor(Color.parseColor("#B9CBC4"))
+            n.gravity = android.view.Gravity.CENTER
+            n.setPadding(0, (4 * dens).toInt(), 0, 0)
+            c.addView(n)
+            return c
         }
-        agregarPrecio(PremiumManager.PRECIO_MES, " al mes\n")
-        agregarPrecio(PremiumManager.PRECIO_ANIO, " al año")
-        tvp.text = textoPrecio
-        val pildora = GradientDrawable()
-        pildora.cornerRadius = 12f * resources.displayMetrics.density
-        pildora.orientation = GradientDrawable.Orientation.TOP_BOTTOM
-        pildora.colors = intArrayOf(Color.parseColor("#126148"), Color.parseColor("#06301F"))
-        pildora.setStroke((2f * resources.displayMetrics.density).toInt(), Color.parseColor("#D4AF37"))
-        binding.tvPrecioPremium.background = pildora
+        val lpMes = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        lpMes.rightMargin = (6 * dens).toInt()
+        val lpAnio = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        lpAnio.leftMargin = (6 * dens).toInt()
+        fila.addView(tarjetaPrecio(PremiumManager.PRECIO_MES, "al mes", "Cancela cuando quieras", false), lpMes)
+        fila.addView(tarjetaPrecio(PremiumManager.PRECIO_ANIO, "al año", "Ahorras \$169 al año", true), lpAnio)
+        val padrePrecio = tvp.parent as android.view.ViewGroup
+        padrePrecio.addView(fila, padrePrecio.indexOfChild(tvp))
+        tarjetasPrecio = fila
         val insignia = GradientDrawable()
         insignia.cornerRadius = 24f * resources.displayMetrics.density
         insignia.orientation = GradientDrawable.Orientation.TOP_BOTTOM
@@ -277,7 +326,7 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarEstadoPremium() {
         val premium = PremiumManager.esPremium(this)
         binding.btnVerPremium.visibility = if (premium) View.GONE else View.VISIBLE
-        binding.tvPrecioPremium.visibility = if (premium) View.GONE else View.VISIBLE
+        tarjetasPrecio?.visibility = if (premium) View.GONE else View.VISIBLE
         binding.tvPremiumActivo.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etNombre.visibility = if (premium) View.VISIBLE else View.GONE
         binding.etDespacho.visibility = if (premium) View.VISIBLE else View.GONE
