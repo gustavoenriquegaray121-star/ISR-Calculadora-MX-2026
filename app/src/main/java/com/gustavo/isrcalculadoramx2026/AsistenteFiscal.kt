@@ -143,7 +143,7 @@ object AsistenteFiscal {
         if (dicho.isNotBlank()) alOirVoz?.invoke(dicho)
     }
 
-    private fun idDispositivo(ctx: Context): String {
+    fun idDispositivo(ctx: Context): String {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         var id = p.getString(CLAVE_ID, null)
         if (id == null || id.length < 16) {
