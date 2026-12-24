@@ -1,0 +1,49 @@
+name: Crear llave ISR (una sola vez)
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  llave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear llave de firma
+        env:
+          ISR_LLAVE_PASSWORD: ${{ secrets.ISR_LLAVE_PASSWORD }}
+        run: |
+          if [ -z "$ISR_LLAVE_PASSWORD" ]; then
+            echo "FALTA el secreto ISR_LLAVE_PASSWORD"
+            exit 1
+          fi
+          if [ -f app/isr-upload.jks ]; then
+            echo "La llave ya existe. No se sobrescribe."
+            exit 1
+          fi
+          keytool -genkeypair -v \
+            -keystore app/isr-upload.jks \
+            -alias isrupload \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass:env ISR_LLAVE_PASSWORD \
+            -keypass:env ISR_LLAVE_PASSWORD \
+            -dname "CN=Gustavo Enrique Garay, OU=ISR Calculadora MX, O=Garay, L=Garcia, ST=Nuevo Leon, C=MX"
+
+      - name: Guardar la llave en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f app/isr-upload.jks
+          git commit -m "Agregar llave de firma de ISR"
+          git push
+
+      - name: Copia de respaldo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ISR-LLAVE-RESPALDO
+          path: app/isr-upload.jks
+          retention-days: 7
