@@ -9,12 +9,17 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.view.Gravity
 import android.view.ViewGroup
+import android.text.InputType
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * Punto unico para saber si el usuario tiene Premium.
@@ -115,6 +120,70 @@ object PremiumManager {
         return c
     }
 
+    private const val URL_CODIGO = "https://isr-asistente.chisetoapp.workers.dev/codigo"
+
+    /** Pide el codigo al usuario y lo valida en el Worker. Si es bueno, activa Premium. */
+    fun mostrarCodigo(activity: AppCompatActivity) {
+        val d = activity.resources.displayMetrics.density
+        val campo = EditText(activity)
+        campo.hint = "Escribe tu código"
+        campo.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        campo.textSize = 18f
+        campo.setPadding((16 * d).toInt(), (12 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
+        val dlg = androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle("Tengo un código")
+            .setMessage("Si recibiste un código de Premium, escríbelo aquí.")
+            .setView(campo)
+            .setPositiveButton("ACTIVAR", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+        dlg.setOnShowListener {
+            val boton = dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            boton.setOnClickListener {
+                val codigo = campo.text.toString().trim()
+                if (codigo.isEmpty()) {
+                    Toast.makeText(activity, "Escribe tu código", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                boton.isEnabled = false
+                Thread {
+                    var ok = false
+                    var mensaje = "Sin conexión. Inténtalo de nuevo."
+                    try {
+                        val cuerpo = JSONObject()
+                        cuerpo.put("dispositivo", AsistenteFiscal.idDispositivo(activity))
+                        cuerpo.put("codigo", codigo)
+                        val con = URL(URL_CODIGO).openConnection() as HttpURLConnection
+                        con.requestMethod = "POST"
+                        con.connectTimeout = 20000
+                        con.readTimeout = 20000
+                        con.doOutput = true
+                        con.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        con.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
+                        val flujo = if (con.responseCode in 200..299) con.inputStream else con.errorStream
+                        val crudo = flujo?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                        con.disconnect()
+                        val j = JSONObject(crudo)
+                        ok = j.optBoolean("ok", false)
+                        mensaje = j.optString("mensaje", mensaje)
+                    } catch (e: Exception) {
+                    }
+                    activity.runOnUiThread {
+                        Toast.makeText(activity, mensaje, Toast.LENGTH_LONG).show()
+                        if (ok) {
+                            guardarEstado(activity, true)
+                            dlg.dismiss()
+                            activity.recreate()
+                        } else {
+                            boton.isEnabled = true
+                        }
+                    }
+                }.start()
+            }
+        }
+        dlg.show()
+    }
+
     fun mostrarInvitacion(activity: AppCompatActivity) {
         val d = activity.resources.displayMetrics.density
         val dialog = android.app.Dialog(activity)
@@ -189,6 +258,16 @@ object PremiumManager {
         aviso.gravity = Gravity.CENTER
         aviso.setPadding(0, (14 * d).toInt(), 0, (4 * d).toInt())
         caja.addView(aviso)
+
+                val tengo = TextView(activity)
+        tengo.text = "¿Tienes un código? Ingrésalo"
+        tengo.textSize = 15f
+        tengo.setTextColor(Color.parseColor("#FFD700"))
+        tengo.paintFlags = tengo.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+        tengo.gravity = Gravity.CENTER
+        tengo.setPadding(0, (12 * d).toInt(), 0, (8 * d).toInt())
+        tengo.setOnClickListener { dialog.dismiss(); mostrarCodigo(activity) }
+        caja.addView(tengo)
 
         val btn = AppCompatButton(activity)
         btn.text = "ENTENDIDO"
