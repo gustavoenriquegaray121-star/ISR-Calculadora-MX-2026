@@ -125,63 +125,138 @@ object PremiumManager {
     /** Pide el codigo al usuario y lo valida en el Worker. Si es bueno, activa Premium. */
     fun mostrarCodigo(activity: AppCompatActivity) {
         val d = activity.resources.displayMetrics.density
+        val dialog = android.app.Dialog(activity)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val caja = LinearLayout(activity)
+        caja.orientation = LinearLayout.VERTICAL
+        val pad = (22 * d).toInt()
+        caja.setPadding(pad, pad, pad, (16 * d).toInt())
+        val fondo = GradientDrawable()
+        fondo.setColor(Color.parseColor("#0E2A26"))
+        fondo.cornerRadius = 24 * d
+        fondo.setStroke((2 * d).toInt(), Color.parseColor("#FFD700"))
+        caja.background = fondo
+
+        val titulo = TextView(activity)
+        titulo.text = "Tengo un código"
+        titulo.textSize = 24f
+        titulo.setTypeface(Typeface.SERIF, Typeface.BOLD)
+        titulo.setTextColor(Color.parseColor("#FFD700"))
+        titulo.gravity = Gravity.CENTER
+        caja.addView(titulo)
+
+        val sub = TextView(activity)
+        sub.text = "Si recibiste un código de Premium, escríbelo aquí."
+        sub.textSize = 15f
+        sub.setTextColor(Color.parseColor("#B9CBC4"))
+        sub.gravity = Gravity.CENTER
+        sub.setPadding(0, (8 * d).toInt(), 0, (14 * d).toInt())
+        caja.addView(sub)
+
         val campo = EditText(activity)
         campo.hint = "Escribe tu código"
+        campo.setHintTextColor(Color.parseColor("#7FA095"))
+        campo.setTextColor(Color.WHITE)
         campo.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-        campo.textSize = 18f
-        campo.setPadding((16 * d).toInt(), (12 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
-        val dlg = androidx.appcompat.app.AlertDialog.Builder(activity)
-            .setTitle("Tengo un código")
-            .setMessage("Si recibiste un código de Premium, escríbelo aquí.")
-            .setView(campo)
-            .setPositiveButton("ACTIVAR", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
-        dlg.setOnShowListener {
-            val boton = dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-            boton.setOnClickListener {
-                val codigo = campo.text.toString().trim()
-                if (codigo.isEmpty()) {
-                    Toast.makeText(activity, "Escribe tu código", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                boton.isEnabled = false
-                Thread {
-                    var ok = false
-                    var mensaje = "Sin conexión. Inténtalo de nuevo."
-                    try {
-                        val cuerpo = JSONObject()
-                        cuerpo.put("dispositivo", AsistenteFiscal.idDispositivo(activity))
-                        cuerpo.put("codigo", codigo)
-                        val con = URL(URL_CODIGO).openConnection() as HttpURLConnection
-                        con.requestMethod = "POST"
-                        con.connectTimeout = 20000
-                        con.readTimeout = 20000
-                        con.doOutput = true
-                        con.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                        con.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
-                        val flujo = if (con.responseCode in 200..299) con.inputStream else con.errorStream
-                        val crudo = flujo?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                        con.disconnect()
-                        val j = JSONObject(crudo)
-                        ok = j.optBoolean("ok", false)
-                        mensaje = j.optString("mensaje", mensaje)
-                    } catch (e: Exception) {
-                    }
-                    activity.runOnUiThread {
-                        Toast.makeText(activity, mensaje, Toast.LENGTH_LONG).show()
-                        if (ok) {
-                            guardarEstado(activity, true)
-                            dlg.dismiss()
-                            activity.recreate()
-                        } else {
-                            boton.isEnabled = true
-                        }
-                    }
-                }.start()
+        campo.textSize = 20f
+        campo.gravity = Gravity.CENTER
+        campo.setPadding((16 * d).toInt(), (14 * d).toInt(), (16 * d).toInt(), (14 * d).toInt())
+        val cf = GradientDrawable()
+        cf.setColor(Color.parseColor("#12332E"))
+        cf.cornerRadius = 16 * d
+        cf.setStroke((2 * d).toInt(), Color.parseColor("#FFD700"))
+        campo.background = cf
+        caja.addView(campo)
+
+        val estado = TextView(activity)
+        estado.textSize = 15f
+        estado.gravity = Gravity.CENTER
+        estado.setTextColor(Color.parseColor("#FFB4A8"))
+        estado.setPadding(0, (10 * d).toInt(), 0, 0)
+        estado.visibility = android.view.View.GONE
+        caja.addView(estado)
+
+        val btn = AppCompatButton(activity)
+        btn.text = "ACTIVAR"
+        btn.isAllCaps = false
+        btn.textSize = 16f
+        btn.setTypeface(null, Typeface.BOLD)
+        btn.setTextColor(Color.BLACK)
+        btn.setBackgroundResource(R.drawable.btn_dorado)
+        val lpb = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (54 * d).toInt())
+        lpb.topMargin = (16 * d).toInt()
+        btn.layoutParams = lpb
+        caja.addView(btn)
+
+        val cancelar = TextView(activity)
+        cancelar.text = "Cancelar"
+        cancelar.textSize = 15f
+        cancelar.setTextColor(Color.parseColor("#B9CBC4"))
+        cancelar.gravity = Gravity.CENTER
+        cancelar.setPadding(0, (12 * d).toInt(), 0, (6 * d).toInt())
+        cancelar.setOnClickListener { dialog.dismiss() }
+        caja.addView(cancelar)
+
+        btn.setOnClickListener {
+            val codigo = campo.text.toString().trim()
+            if (codigo.isEmpty()) {
+                estado.text = "Escribe tu código"
+                estado.visibility = android.view.View.VISIBLE
+                return@setOnClickListener
             }
+            btn.isEnabled = false
+            estado.setTextColor(Color.parseColor("#B9CBC4"))
+            estado.text = "Verificando..."
+            estado.visibility = android.view.View.VISIBLE
+            Thread {
+                var ok = false
+                var mensaje = "Sin conexión. Inténtalo de nuevo."
+                try {
+                    val cuerpo = JSONObject()
+                    cuerpo.put("dispositivo", AsistenteFiscal.idDispositivo(activity))
+                    cuerpo.put("codigo", codigo)
+                    val con = URL(URL_CODIGO).openConnection() as HttpURLConnection
+                    con.requestMethod = "POST"
+                    con.connectTimeout = 20000
+                    con.readTimeout = 20000
+                    con.doOutput = true
+                    con.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    con.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
+                    val flujo = if (con.responseCode in 200..299) con.inputStream else con.errorStream
+                    val crudo = flujo?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                    con.disconnect()
+                    val j = JSONObject(crudo)
+                    ok = j.optBoolean("ok", false)
+                    mensaje = j.optString("mensaje", mensaje)
+                } catch (e: Exception) {
+                }
+                activity.runOnUiThread {
+                    if (ok) {
+                        guardarEstado(activity, true)
+                        Toast.makeText(activity, mensaje, Toast.LENGTH_LONG).show()
+                        dialog.dismiss()
+                        activity.recreate()
+                    } else {
+                        estado.setTextColor(Color.parseColor("#FFB4A8"))
+                        estado.text = mensaje
+                        btn.isEnabled = true
+                    }
+                }
+            }.start()
         }
-        dlg.show()
+
+        val scroll = ScrollView(activity)
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.addView(caja)
+        dialog.setContentView(scroll)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.show()
+        dialog.window?.setLayout(
+            (activity.resources.displayMetrics.widthPixels * 0.92).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     fun mostrarInvitacion(activity: AppCompatActivity) {
