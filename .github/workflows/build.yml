@@ -29,29 +29,25 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           chmod +x gradlew
 
-      - name: Generate Keystore
-        run: |
-          keytool -genkey -v \
-            -keystore app/isrcalculadora.jks \
-            -alias isrcalculadora \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass ${{ secrets.KEYSTORE_PASSWORD }} \
-            -keypass ${{ secrets.KEY_PASSWORD }} \
-            -dname "CN=Gustavo Enrique Garay, OU=ISR Calculadora MX, O=Garay, L=Garcia, ST=Nuevo Leon, C=MX"
-
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Revisar que exista la llave de firma
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ ! -f app/isr-upload.jks ]; then
+            echo "NO existe app/isr-upload.jks. Primero corre 'Crear llave ISR (una sola vez)'."
+            exit 1
+          fi
 
       - name: Build and Sign Release AAB
         if: github.event_name == 'workflow_dispatch'
         run: |
           ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=$(pwd)/app/isrcalculadora.jks \
-            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
-            -Pandroid.injected.signing.key.alias=isrcalculadora \
-            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+            -Pandroid.injected.signing.store.file=$(pwd)/app/isr-upload.jks \
+            -Pandroid.injected.signing.store.password=${{ secrets.ISR_LLAVE_PASSWORD }} \
+            -Pandroid.injected.signing.key.alias=isrupload \
+            -Pandroid.injected.signing.key.password=${{ secrets.ISR_LLAVE_PASSWORD }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -66,4 +62,4 @@ jobs:
         with:
           name: ISR-Release-AAB
           path: app/build/outputs/bundle/release/app-release.aab
-          retention-days: 2
+          retention-days: 7
