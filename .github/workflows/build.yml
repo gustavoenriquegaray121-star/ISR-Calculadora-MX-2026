@@ -24,7 +24,7 @@ jobs:
           mkdir -p /tmp/wrap
           cd /tmp/wrap
           touch settings.gradle
-          gradle wrapper --gradle-version 8.5 --distribution-type bin
+          gradle wrapper --gradle-version 8.13 --distribution-type bin
           cp -r gradlew gradlew.bat gradle "$GITHUB_WORKSPACE/"
           cd "$GITHUB_WORKSPACE"
           chmod +x gradlew
